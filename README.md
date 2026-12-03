@@ -9,7 +9,7 @@
 | Watchdog | ✅ | fed by the kernel, no resets |
 | UFS storage | ✅ | all partitions detected; nothing mounted or written yet |
 | USB device mode (serial shell) | ✅ | CDC-ACM gadget, shows up as a COM port |
-| Screen output (kernel console) | ⚠️ | on LK's splash buffer (simple-framebuffer); position still slightly off |
+| Screen output (kernel console) | ✅ | on LK's splash buffer (simple-framebuffer) |
 | ramoops (pstore) | ⚠️ | registers; keeping logs across a reboot not confirmed |
 | Display driver (DSI, panel) | ❌ | |
 | Backlight control | ❌ | |
