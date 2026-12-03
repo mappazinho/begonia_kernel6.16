@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/*
+ * begonia kernel milestone 1 (romtool, 2026-12-03): boot to a USB shell without touching
+ * panel power, PMIC voltages or the display pipe. LK's splash buffer is used as a
+ * simple-framebuffer; everything LK powered stays as LK left it.
+ */
+#include "mt6785-xiaomi-begonia.dts"
+
+/ {
+	model = "Xiaomi Redmi Note 8 Pro (milestone 1)";
+
+	/delete-node/ haptic;
+	/delete-node/ i2c-sensors;
+
+	chosen {
+		framebuffer0: framebuffer@7e605000 {
+			compatible = "simple-framebuffer";
+			reg = <0 0x7e605000 0 0x9b7000>;
+			width = <1080>;
+			height = <2340>;
+			stride = <4352>;
+			format = "a8r8g8b8";
+		};
+	};
+};
+
+/* Panel, LM36274 bias/backlight, DSI PHY: leave them exactly as LK set them. */
+&dsi0 { status = "disabled"; };
+&mipi_tx0 { status = "disabled"; };
+&i2c0 { status = "disabled"; };
+&gpu { status = "disabled"; };
+
+/* MT6360 (charger, LEDs, TCPC, OTG): LK's charging setup stays. */
+&i2c5 { status = "disabled"; };
+
+/* Not needed for the milestone. */
+&i2c3 { status = "disabled"; };
+&mmc1 { status = "disabled"; };
+&spi2 { status = "disabled"; };
+&spi5 { status = "disabled"; };
+&keypad { status = "disabled"; };
+&xhci { status = "disabled"; };
+
+/* No PMIC regulator driver in this kernel: UFS and USB run on the supplies LK left on. */
+&ufshci {
+	/delete-property/ mediatek,ufs-support-va09;
+	/delete-property/ va09-supply;
+	/delete-property/ vcc-supply;
+	/delete-property/ vccq2-supply;
+};
+
+&ssusb {
+	/delete-property/ usb-role-switch;
+	/delete-property/ vbus-supply;
+	/delete-property/ vusb33-supply;
+	dr_mode = "peripheral";
+};
