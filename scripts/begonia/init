@@ -1,0 +1,79 @@
+#!/bin/busybox sh
+# begonia initramfs: a USB serial (CDC-ACM) shell and a status page on the screen (fbcon on LK's splash
+# buffer). The kernel log is kept in ramoops across a warm reboot; the previous boot's records are listed
+# on the status page and stay readable in /sys/fs/pstore. Nothing on UFS is mounted.
+
+export PATH=/bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /tmp
+mount -t configfs configfs /config
+mount -t pstore pstore /sys/fs/pstore
+mount -t debugfs debugfs /sys/kernel/debug
+# Console level 5: warnings and worse (and /dev/kmsg writes) reach the screen and the ramoops console record;
+# level 1 kept the screen clean but left ramoops with nothing after this point.
+dmesg -n 5
+
+# USB gadget: one CDC-ACM function (Windows binds its inbox usbser driver)
+G=/config/usb_gadget/g1
+udc=""
+for i in 1 2 3 4 5 6 7 8 9 10; do
+	udc=$(ls /sys/class/udc 2>/dev/null | head -n 1)
+	[ -n "$udc" ] && break
+	sleep 1
+done
+if [ -n "$udc" ]; then
+	mkdir -p $G/strings/0x409 $G/configs/c.1/strings/0x409 $G/functions/acm.usb0
+	echo 0x1d6b > $G/idVendor
+	echo 0x0104 > $G/idProduct
+	echo 0x0200 > $G/bcdUSB
+	echo 0xEF > $G/bDeviceClass
+	echo 0x02 > $G/bDeviceSubClass
+	echo 0x01 > $G/bDeviceProtocol
+	echo "begonia" > $G/strings/0x409/manufacturer
+	echo "begonia kernel" > $G/strings/0x409/product
+	echo "begonia-ms1" > $G/strings/0x409/serialnumber
+	echo "acm shell" > $G/configs/c.1/strings/0x409/configuration
+	echo 100 > $G/configs/c.1/MaxPower
+	ln -s $G/functions/acm.usb0 $G/configs/c.1/
+	echo "$udc" > $G/UDC
+fi
+
+# shell on the USB serial port, respawned
+(
+	while true; do
+		if [ -e /dev/ttyGS0 ]; then
+			setsid -c sh -l < /dev/ttyGS0 > /dev/ttyGS0 2>&1
+		fi
+		sleep 1
+	done
+) &
+
+# status page
+{
+	printf '\033[?25l\033[2J\033[H'
+	echo "== $(uname -r), up $(cut -d' ' -f1 /proc/uptime)s"
+	echo "udc: ${udc:-none}"
+	echo "block: $(ls /sys/class/block | wc -l) devices"
+	echo "== pstore (previous boot):"
+	for f in /sys/fs/pstore/*; do
+		[ -e "$f" ] || { echo "(empty)"; break; }
+		echo "$(basename $f) $(wc -c < $f) bytes, last: $(grep -v '^$' $f | tail -n 1 | cut -c1-40)"
+	done
+	echo "== deferred probes:"
+	cut -c1-60 /sys/kernel/debug/devices_deferred 2>/dev/null
+	echo "== dmesg:"
+	dmesg | grep -iE 'usb|udc|defer|fail|error|wdt|ramoops|pstore' | grep -viE 'usbcore: registered' \
+		| sed 's/^\[[ 0-9.]*\] //' | cut -c1-60 | tail -n 40
+} > /dev/tty0 2>&1
+
+# heartbeat to the kernel log, so a ramoops record shows how long this boot lasted
+n=0
+while true; do
+	sleep 30
+	n=$((n + 30))
+	echo "begonia: alive ${n}s" > /dev/kmsg
+done

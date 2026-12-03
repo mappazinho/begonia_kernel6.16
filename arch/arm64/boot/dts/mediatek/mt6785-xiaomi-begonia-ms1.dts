@@ -7,7 +7,7 @@
 #include "mt6785-xiaomi-begonia.dts"
 /* LK never sees this DTB (dtbswap stub): memory, firmware regions and /chosen are static. */
 #include "begonia-lk-memory.dtsi"
-#include "begonia-ms1-chosen.dtsi" /* written by mkms1.py: bootargs + initrd range */
+#include "begonia-ms1-chosen.dtsi"
 
 / {
 	model = "Xiaomi Redmi Note 8 Pro (milestone 1)";
