@@ -12,6 +12,7 @@
 #include <linux/of.h>
 #include <linux/platform_device.h>
 #include <linux/regmap.h>
+#include <linux/reboot-mode.h>
 #include <linux/rtc.h>
 #include <linux/mfd/mt6397/rtc.h>
 #include <linux/mod_devicetable.h>
@@ -237,6 +238,29 @@ exit:
 	return ret;
 }
 
+/*
+ * MediaTek's bootloaders take the reboot reason from spare bits in the PMIC RTC, which survive a
+ * reset. On MT6358/MT6359 (begonia's LK) recovery is RTC_PDN1 bits 5:4 = 1: LK logs "pdn1 = 0x10"
+ * after "reboot recovery" and picks boot mode 2. The value for each mode comes from the DT
+ * (mode-<name> = <field value>, see reboot-mode.yaml); the field is cleared by the bootloader.
+ */
+static int mtk_rtc_reboot_mode_write(struct reboot_mode_driver *reboot,
+				     unsigned int magic)
+{
+	struct mt6397_rtc *rtc = container_of(reboot, struct mt6397_rtc, reboot);
+	int ret;
+
+	mutex_lock(&rtc->lock);
+	ret = regmap_update_bits(rtc->regmap, rtc->addr_base + RTC_PDN1,
+				 RTC_PDN1_REBOOT_MASK,
+				 (magic << RTC_PDN1_REBOOT_SHIFT) & RTC_PDN1_REBOOT_MASK);
+	if (!ret)
+		ret = mtk_rtc_write_trigger(rtc);
+	mutex_unlock(&rtc->lock);
+
+	return ret;
+}
+
 static const struct rtc_class_ops mtk_rtc_ops = {
 	.read_time  = mtk_rtc_read_time,
 	.set_time   = mtk_rtc_set_time,
@@ -293,6 +317,15 @@ static int mtk_rtc_probe(struct platform_device *pdev)
 	rtc->rtc_dev->range_max = mktime64(2027, 12, 31, 23, 59, 59);
 	rtc->rtc_dev->start_secs = mktime64(1968, 1, 2, 0, 0, 0);
 	rtc->rtc_dev->set_start_time = true;
+
+	if (IS_ENABLED(CONFIG_REBOOT_MODE) &&
+	    of_property_present(pdev->dev.of_node, "mode-recovery")) {
+		rtc->reboot.dev = &pdev->dev;
+		rtc->reboot.write = mtk_rtc_reboot_mode_write;
+		ret = devm_reboot_mode_register(&pdev->dev, &rtc->reboot);
+		if (ret)
+			dev_warn(&pdev->dev, "reboot mode not registered: %d\n", ret);
+	}
 
 	return devm_rtc_register_device(rtc->rtc_dev);
 }
