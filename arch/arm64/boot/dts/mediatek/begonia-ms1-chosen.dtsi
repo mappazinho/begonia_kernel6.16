@@ -1,0 +1,8 @@
+/* written by /mnt/d/kernel515/ms1/mkms1.py */
+/ {
+	chosen {
+		bootargs = "console=tty0 fbcon=font:TER16x32 fw_devlink=permissive loglevel=8 printk.devkmsg=on clk_ignore_unused pd_ignore_unused regulator_ignore_unused rdinit=/init panic=30 ramoops.mem_address=0x4d010000 ramoops.mem_size=0xe0000 ramoops.pmsg_size=0x10000 ramoops.console_size=0x40000";
+		linux,initrd-start = <0x0 0x47c80000>;
+		linux,initrd-end = <0x0 0x47d78f43>;
+	};
+};

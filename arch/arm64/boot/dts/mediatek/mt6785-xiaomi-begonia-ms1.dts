@@ -5,6 +5,9 @@
  * simple-framebuffer; everything LK powered stays as LK left it.
  */
 #include "mt6785-xiaomi-begonia.dts"
+/* LK never sees this DTB (dtbswap stub): memory, firmware regions and /chosen are static. */
+#include "begonia-lk-memory.dtsi"
+#include "begonia-ms1-chosen.dtsi" /* written by mkms1.py: bootargs + initrd range */
 
 / {
 	model = "Xiaomi Redmi Note 8 Pro (milestone 1)";
@@ -12,13 +15,23 @@
 	/delete-node/ haptic;
 	/delete-node/ i2c-sensors;
 
+	/* stand-in for the MT6359 VUSB LDO (no PMIC driver here): LK leaves it on */
+	ms1_vusb33: regulator-ms1-vusb33 {
+		compatible = "regulator-fixed";
+		regulator-name = "ms1-vusb33";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-always-on;
+		regulator-boot-on;
+	};
+
 	chosen {
-		framebuffer0: framebuffer@7e605000 {
+		framebuffer0: framebuffer@7e3e1df0 {
 			compatible = "simple-framebuffer";
-			reg = <0 0x7e605000 0 0x9b7000>;
+			reg = <0 0x7e3e1df0 0 0x9a5000>;
 			width = <1080>;
 			height = <2340>;
-			stride = <4352>;
+			stride = <4320>;
 			format = "a8r8g8b8";
 		};
 	};
@@ -52,6 +65,6 @@
 &ssusb {
 	/delete-property/ usb-role-switch;
 	/delete-property/ vbus-supply;
-	/delete-property/ vusb33-supply;
+	vusb33-supply = <&ms1_vusb33>;
 	dr_mode = "peripheral";
 };

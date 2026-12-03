@@ -1,0 +1,136 @@
+// Generated from the 6.16 boot log (D:\kernel515\logs	ry1\console-ramoops-2): the regions LK reserved for
+// a normal boot (ATF, TEE, SSPM, SCP, SPM, modem, ADSP, VPU, framebuffer, pstore, ...). LK never sees this DTB
+// (see README), so they are static here. Left out: zone-movable-cma-memory (4.14-only CMA, not firmware).
+/ {
+	memory@40000000 {
+		device_type = "memory";
+		reg = <0x0 0x40000000 0x1 0x80000000>;
+	};
+
+	reserved-memory {
+		lk-mblock-4-atf-reserved@4ce00000 {
+			reg = <0x0 0x4ce00000 0x0 0x200000>;
+			no-map;
+		};
+		lk-mblock-12-ram-console@4d000000 {
+			reg = <0x0 0x4d000000 0x0 0x10000>;
+			no-map;
+		};
+		lk-mblock-13-pstore@4d010000 {
+			reg = <0x0 0x4d010000 0x0 0xe0000>;
+			no-map;
+		};
+		lk-mblock-14-minirdump@4d0f0000 {
+			reg = <0x0 0x4d0f0000 0x0 0x10000>;
+			no-map;
+		};
+		lk-mblock-23-mediatek-reserve-memory-adsp@56000000 {
+			reg = <0x0 0x56000000 0x0 0x720000>;
+			no-map;
+		};
+		lk-mblock-9-tee-reserved@70000000 {
+			reg = <0x0 0x70000000 0x0 0x5200000>;
+			no-map;
+		};
+		lk-mblock-17-spm-reserved@77ff0000 {
+			reg = <0x0 0x77ff0000 0x0 0x10000>;
+			no-map;
+		};
+		lk-reserve-memory-adsp-share@7d5e0000 {
+			reg = <0x0 0x7d5e0000 0x0 0x3d0000>;
+			no-map;
+		};
+		lk-mblock-15-framebuffer@7d9b0000 {
+			reg = <0x0 0x7d9b0000 0x0 0x2250000>;
+			no-map;
+		};
+		lk-mblock-7-tee-secmem@7fc00000 {
+			reg = <0x0 0x7fc00000 0x0 0x200000>;
+			no-map;
+		};
+		lk-mblock-8-sspm-reserved@7fec0000 {
+			reg = <0x0 0x7fec0000 0x0 0x100000>;
+			no-map;
+		};
+		lk-mblock-3-log-store@7ffc0000 {
+			reg = <0x0 0x7ffc0000 0x0 0x40000>;
+			no-map;
+		};
+		lk-reserve-memory-scp-share@8b000000 {
+			reg = <0x0 0x8b000000 0x0 0x300000>;
+			no-map;
+		};
+		lk-soter-shared-mem@8b400000 {
+			reg = <0x0 0x8b400000 0x0 0xc00000>;
+			no-map;
+		};
+		lk-mblock-22-ap-md-c-smem@8c000000 {
+			reg = <0x0 0x8c000000 0x0 0x1780000>;
+			no-map;
+		};
+		lk-mblock-21-ap-md-nc-smem@8e000000 {
+			reg = <0x0 0x8e000000 0x0 0x1770000>;
+			no-map;
+		};
+		lk-reserve-memory-sspm-share@9f6f0000 {
+			reg = <0x0 0x9f6f0000 0x0 0x510000>;
+			no-map;
+		};
+		lk-mblock-18-scp-reserved@9fc00000 {
+			reg = <0x0 0x9fc00000 0x0 0x300000>;
+			no-map;
+		};
+		lk-wifi-reserve-memory@ab000000 {
+			reg = <0x0 0xab000000 0x0 0x300000>;
+			no-map;
+		};
+		lk-mblock-20-md-mem-usage@ac000000 {
+			reg = <0x0 0xac000000 0x0 0x10000000>;
+			no-map;
+		};
+		lk-consys-reserve-memory@bc000000 {
+			reg = <0x0 0xbc000000 0x0 0x400000>;
+			no-map;
+		};
+		lk-mblock-16-vpu-binary@bd1f0000 {
+			reg = <0x0 0xbd1f0000 0x0 0x2a10000>;
+			no-map;
+		};
+		lk-mblock-10-tee-log-reserved@bfc00000 {
+			reg = <0x0 0xbfc00000 0x0 0x20000>;
+			no-map;
+		};
+		lk-mblock-6-atf-log-reserved@bfe00000 {
+			reg = <0x0 0xbfe00000 0x0 0x40000>;
+			no-map;
+		};
+		lk-mblock-19-ccci-tag-mem@bff60000 {
+			reg = <0x0 0xbff60000 0x0 0x10000>;
+			no-map;
+		};
+		lk-mblock-5-atf-ramdump-reserved@bff70000 {
+			reg = <0x0 0xbff70000 0x0 0x80000>;
+			no-map;
+		};
+		lk-ion-carveout-heap@bfff3000 {
+			reg = <0x0 0xbfff3000 0x0 0xc000>;
+			no-map;
+		};
+		lk-mblock-1-dramc-rk0@bffff000 {
+			reg = <0x0 0xbffff000 0x0 0x1000>;
+			no-map;
+		};
+		lk-mblock-11-picachu@ffe00000 {
+			reg = <0x0 0xffe00000 0x0 0x100000>;
+			no-map;
+		};
+		lk-reserve-memory-ssmr@1bfffe000 {
+			reg = <0x1 0xbfffe000 0x0 0x1000>;
+			no-map;
+		};
+		lk-mblock-2-dramc-rk1@1bffff000 {
+			reg = <0x1 0xbffff000 0x0 0x1000>;
+			no-map;
+		};
+	};
+};
