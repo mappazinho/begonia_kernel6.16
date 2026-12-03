@@ -82,6 +82,7 @@ struct mt6397_rtc {
 	u32                     addr_base;
 	const struct mtk_rtc_data *data;
 	struct reboot_mode_driver reboot;
+	int year_offset;	/* years from 1900 to register value 0 */
 };
 
 #endif /* _LINUX_MFD_MT6397_RTC_H_ */

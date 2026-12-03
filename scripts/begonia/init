@@ -1,7 +1,5 @@
 #!/bin/busybox sh
-# begonia initramfs: a USB serial (CDC-ACM) shell and a status page on the screen (fbcon on LK's splash
-# buffer). The kernel log is kept in ramoops across a warm reboot; the previous boot's records are listed
-# on the status page and stay readable in /sys/fs/pstore. Nothing on UFS is mounted.
+# begonia initramfs: USB serial shell + status page (previous boot's pstore listed); UFS not mounted
 
 export PATH=/bin
 mount -t proc proc /proc
@@ -13,8 +11,7 @@ mount -t tmpfs tmpfs /tmp
 mount -t configfs configfs /config
 mount -t pstore pstore /sys/fs/pstore
 mount -t debugfs debugfs /sys/kernel/debug
-# Console level 5: warnings and worse (and /dev/kmsg writes) reach the screen and the ramoops console record;
-# level 1 kept the screen clean but left ramoops with nothing after this point.
+# level 5: warnings and /dev/kmsg writes still reach ramoops (level 1 dropped them)
 dmesg -n 5
 
 # USB gadget: one CDC-ACM function (Windows binds its inbox usbser driver)

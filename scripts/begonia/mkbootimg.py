@@ -1,23 +1,6 @@
 #!/usr/bin/env python3
-"""Pack a Redmi Note 8 Pro (begonia) boot.img that Xiaomi's LK will boot with our own DTB.
-
-Xiaomi's begonia LK always starts the kernel with its own 4.14 DTB and ignores any DTB in the boot image.
-So the "kernel" LK decompresses is a blob:
-
-    0x000000  dtbswap stub (dtbswap.S): x0 = our DTB, jump to the Image
-    0x180000  arm64 Image (LK puts the blob at 0x40080000, so the Image lands at 0x40200000: 2 MiB aligned)
-    Image + image_size (incl. BSS), 64 KiB aligned: our DTB
-
-The DTB carries what LK would have filled in: memory and firmware carve-outs (begonia-lk-memory.dtsi),
-bootargs (begonia-ms1-chosen.dtsi) and the initrd range, which this script appends (LK loads the ramdisk
-at the header's 0x47c80000). The header cmdline only needs bootopt, which LK reads to start a 64-bit kernel.
-
-The ramdisk is this folder's init plus a static busybox (not in the tree; pass it with --busybox).
-
-Needs python3, cpp, clang and llvm-objcopy. Example:
-    make O=../out ARCH=arm64 LLVM=1 begonia_ms1_defconfig Image
-    scripts/begonia/mkbootimg.py --build ../out --busybox ~/busybox-arm64 -o boot-ms1.img
-"""
+"""Pack a begonia boot.img: dtbswap stub + Image + our DTB as the kernel blob (LK forces its own DTB)."""
+# Blob layout: stub @0, Image @0x180000 (= 0x40200000), DTB after Image + image_size (64 KiB aligned).
 import argparse, gzip, hashlib, io, os, struct, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -57,8 +40,7 @@ def cpio(ents):
 
 
 def busybox_applets(bb):
-    """The applet name table (NUL-separated, sorted, starts with "[", "[[") inside the busybox binary.
-    busybox --install / --list did nothing in this initramfs, so the links go into the cpio."""
+    """Applet names from busybox's name table (--install/--list do nothing here)."""
     i = bb.find(b'[\x00[[\x00')
     if i < 0:
         sys.exit('busybox applet table not found (is it a busybox binary?)')
@@ -79,8 +61,7 @@ def build_ramdisk(busybox):
     if bb[:4] != b'\x7fELF' or bb[18] != 183:  # EM_AARCH64
         sys.exit('%s is not an arm64 ELF' % busybox)
     ents = [[d, 0o040755, b'', (0, 0)] for d in ('bin', 'dev', 'proc', 'sys', 'tmp', 'mnt', 'config')]
-    # A bionic-static busybox aborts in every new process ("getentropy failed") unless getrandom() works or
-    # /dev/urandom exists; early in boot neither holds, so the nodes are in the cpio (under devtmpfs later).
+    # static bionic busybox aborts without /dev/urandom before devtmpfs is up
     for name, mode, rdev in (('console', 0o020600, (5, 1)), ('null', 0o020666, (1, 3)),
                              ('random', 0o020666, (1, 8)), ('urandom', 0o020666, (1, 9)),
                              ('zero', 0o020666, (1, 5)), ('kmsg', 0o020644, (1, 11)),

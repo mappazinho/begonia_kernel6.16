@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: (GPL-2.0 OR MIT)
-/*
- * begonia kernel milestone 1 (romtool, 2026-12-03): boot to a USB shell without touching
- * panel power, PMIC voltages or the display pipe. LK's splash buffer is used as a
- * simple-framebuffer; everything LK powered stays as LK left it.
- */
+/* begonia milestone 1: USB shell on LK's setup (panel, rails and display pipe untouched) */
 #include "mt6785-xiaomi-begonia.dts"
-/* LK never sees this DTB (dtbswap stub): memory, firmware regions and /chosen are static. */
+/* LK never sees this DTB (dtbswap stub), so memory and /chosen are static */
 #include "begonia-lk-memory.dtsi"
 #include "begonia-ms1-chosen.dtsi"
 
@@ -15,7 +11,7 @@
 	/delete-node/ haptic;
 	/delete-node/ i2c-sensors;
 
-	/* stand-in for the MT6359 VUSB LDO (no PMIC driver here): LK leaves it on */
+	/* stand-in for the MT6359 VUSB LDO, which LK leaves on */
 	ms1_vusb33: regulator-ms1-vusb33 {
 		compatible = "regulator-fixed";
 		regulator-name = "ms1-vusb33";
@@ -37,16 +33,16 @@
 	};
 };
 
-/* Panel, LM36274 bias/backlight, DSI PHY: leave them exactly as LK set them. */
+/* panel, LM36274 bias/backlight, DSI PHY: as LK set them */
 &dsi0 { status = "disabled"; };
 &mipi_tx0 { status = "disabled"; };
 &i2c0 { status = "disabled"; };
 &gpu { status = "disabled"; };
 
-/* MT6360 (charger, LEDs, TCPC, OTG): LK's charging setup stays. */
+/* MT6360 (charger, LEDs, TCPC, OTG): LK's charging setup stays */
 &i2c5 { status = "disabled"; };
 
-/* Not needed for the milestone. */
+/* not needed yet */
 &i2c3 { status = "disabled"; };
 &mmc1 { status = "disabled"; };
 &spi2 { status = "disabled"; };
@@ -54,7 +50,7 @@
 &keypad { status = "disabled"; };
 &xhci { status = "disabled"; };
 
-/* No PMIC regulator driver in this kernel: UFS and USB run on the supplies LK left on. */
+/* no PMIC regulator driver: UFS and USB run on the supplies LK left on */
 &ufshci {
 	/delete-property/ mediatek,ufs-support-va09;
 	/delete-property/ va09-supply;
@@ -69,15 +65,12 @@
 	dr_mode = "peripheral";
 };
 
-/*
- * MT6359 PMIC behind the PMIC wrapper (LK has already initialised both). Its interrupt is EINT 193
- * (virtual pin 209), level high, as in the stock DTB. Only the MFD core and the RTC are built.
- */
+/* MT6359 interrupt: EINT 193 (virtual pin 209), as in the stock DTB */
 &pmic {
 	interrupts-extended = <&pio 193 IRQ_TYPE_LEVEL_HIGH>;
 };
 
-/* LK boots recovery when RTC_PDN1 bits 5:4 = 1 (it logs "pdn1 = 0x10", then boot mode 2) */
 &mt6359rtc {
-	mode-recovery = <1>;
+	mediatek,year-base = <1968>;	/* LK's year 0 */
+	mode-recovery = <1>;		/* LK: RTC_PDN1 5:4 = 1 boots recovery */
 };

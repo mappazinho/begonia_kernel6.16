@@ -1,13 +1,4 @@
-/*
- * begonia LK -> Linux DTB swap stub.
- *
- * Xiaomi's begonia LK always boots the kernel with its own 4.14 DTB (lk_main_dtb from the lk partition + the
- * dtbo overlay) and ignores any DTB in the boot image. LK decompresses the kernel blob to 0x40080000 and
- * jumps here with the MMU off. We point x0 at our own DTB (appended to the blob) and jump to the real arm64
- * Image, which sits at a 2 MiB-aligned address (blob offset 0x180000 -> 0x40200000).
- *
- * The two 64-bit offsets below are relative to _start and are filled in by mkbootimg.py.
- */
+/* LK passes its own 4.14 DTB: point x0 at ours and jump to the Image (offsets patched by mkbootimg.py) */
 	.text
 	.globl	_start
 _start:

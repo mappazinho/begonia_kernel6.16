@@ -19,7 +19,7 @@
 | Thermal management | ❌ | |
 | PMIC (MT6359 core) | ✅ | through the PMIC wrapper LK set up |
 | Reboot to recovery | ✅ | `reboot-reason recovery` |
-| Real-time clock | ⚠️ | reads, but the year is off by 60 (2086) |
+| Real-time clock | ✅ | MT6359 RTC, sets the system clock at boot |
 | PMIC regulators | ❌ | driver off on purpose: rails stay as LK left them |
 | Battery / charging | ❌ | |
 | Suspend | ❌ | |

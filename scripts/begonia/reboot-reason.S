@@ -1,8 +1,4 @@
-/*
- * reboot-reason: reboot(LINUX_REBOOT_CMD_RESTART2, argv[1]), e.g. "reboot-reason recovery".
- * busybox's reboot can't pass a reason. Static, no libc:
- *   clang --target=aarch64-linux-gnu -nostdlib -static -fuse-ld=lld reboot-reason.S -o reboot-reason
- */
+/* reboot-reason <reason>: reboot(RESTART2, reason), which busybox's reboot can't do; no libc */
 	.text
 	.globl	_start
 _start:
