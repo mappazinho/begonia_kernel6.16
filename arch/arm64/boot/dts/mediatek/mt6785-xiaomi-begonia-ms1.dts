@@ -68,3 +68,16 @@
 	vusb33-supply = <&ms1_vusb33>;
 	dr_mode = "peripheral";
 };
+
+/*
+ * MT6359 PMIC behind the PMIC wrapper (LK has already initialised both). Its interrupt is EINT 193
+ * (virtual pin 209), level high, as in the stock DTB. Only the MFD core and the RTC are built.
+ */
+&pmic {
+	interrupts-extended = <&pio 193 IRQ_TYPE_LEVEL_HIGH>;
+};
+
+/* LK boots recovery when RTC_PDN1 bits 5:4 = 1 (it logs "pdn1 = 0x10", then boot mode 2) */
+&mt6359rtc {
+	mode-recovery = <1>;
+};

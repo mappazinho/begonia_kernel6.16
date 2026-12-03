@@ -90,8 +90,18 @@ def build_ramdisk(busybox):
     for a in busybox_applets(bb):
         if a not in ('busybox', 'init'):
             ents.append(['bin/' + a, 0o120777, b'busybox', (0, 0)])
+    ents.append(['bin/reboot-reason', 0o100755, build_reboot_reason(), (0, 0)])
     ents.append(['init', 0o100755, init, (0, 0)])
     return gz(cpio(ents))
+
+
+def build_reboot_reason():
+    """reboot-reason.S: reboot with a reason ("reboot-reason recovery"), which busybox's reboot can't pass."""
+    with tempfile.TemporaryDirectory() as t:
+        o = os.path.join(t, 'reboot-reason')
+        run(['clang', '--target=aarch64-linux-gnu', '-nostdlib', '-static', '-fuse-ld=lld',
+             os.path.join(HERE, 'reboot-reason.S'), '-o', o])
+        return open(o, 'rb').read()
 
 
 def run(cmd):

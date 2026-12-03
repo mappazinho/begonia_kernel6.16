@@ -17,7 +17,10 @@
 | GPU | ❌ | |
 | CPU frequency scaling | ❌ | CPUs stay at LK's clocks |
 | Thermal management | ❌ | |
-| PMIC / regulators | ❌ | |
+| PMIC (MT6359 core) | ✅ | through the PMIC wrapper LK set up |
+| Reboot to recovery | ✅ | `reboot-reason recovery` |
+| Real-time clock | ⚠️ | reads, but the year is off by 60 (2086) |
+| PMIC regulators | ❌ | driver off on purpose: rails stay as LK left them |
 | Battery / charging | ❌ | |
 | Suspend | ❌ | |
 | USB host / OTG | ❌ | |
