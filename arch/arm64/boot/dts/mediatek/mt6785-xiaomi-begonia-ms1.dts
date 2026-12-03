@@ -26,9 +26,9 @@
 	};
 
 	chosen {
-		framebuffer0: framebuffer@7e3e1df0 {
+		framebuffer0: framebuffer@7e3e1dd0 {
 			compatible = "simple-framebuffer";
-			reg = <0 0x7e3e1df0 0 0x9a5000>;
+			reg = <0 0x7e3e1dd0 0 0x9a5000>;
 			width = <1080>;
 			height = <2340>;
 			stride = <4320>;
