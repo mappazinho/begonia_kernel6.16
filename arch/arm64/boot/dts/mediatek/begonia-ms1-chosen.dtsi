@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* kernel command line (LK's never reaches us); mkbootimg.py adds the initrd range */
+/ {
+	chosen {
+		bootargs = "console=tty0 fbcon=font:TER16x32 fw_devlink=permissive loglevel=8 printk.devkmsg=on clk_ignore_unused pd_ignore_unused regulator_ignore_unused rdinit=/init panic=30 ramoops.mem_address=0x4d010000 ramoops.mem_size=0xe0000 ramoops.pmsg_size=0x10000 ramoops.console_size=0x40000";
+	};
+};

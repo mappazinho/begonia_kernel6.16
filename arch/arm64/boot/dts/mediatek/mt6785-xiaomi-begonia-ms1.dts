@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/* begonia milestone 1: USB shell on LK's setup (panel, rails and display pipe untouched) */
+#include "mt6785-xiaomi-begonia.dts"
+/* LK never sees this DTB (dtbswap stub), so memory and /chosen are static */
+#include "begonia-lk-memory.dtsi"
+#include "begonia-ms1-chosen.dtsi"
+
+/ {
+	model = "Xiaomi Redmi Note 8 Pro (milestone 1)";
+
+	/delete-node/ haptic;
+	/delete-node/ i2c-sensors;
+
+	/* stand-in for the MT6359 VUSB LDO, which LK leaves on */
+	ms1_vusb33: regulator-ms1-vusb33 {
+		compatible = "regulator-fixed";
+		regulator-name = "ms1-vusb33";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-always-on;
+		regulator-boot-on;
+	};
+
+	chosen {
+		framebuffer0: framebuffer@7e384000 {
+			compatible = "simple-framebuffer";
+			reg = <0 0x7e384000 0 0x9a5000>;
+			width = <1080>;
+			height = <2340>;
+			stride = <4320>;
+			format = "a8r8g8b8";
+		};
+	};
+};
+
+/* panel, LM36274 bias/backlight, DSI PHY: as LK set them */
+&dsi0 { status = "disabled"; };
+&mipi_tx0 { status = "disabled"; };
+&i2c0 { status = "disabled"; };
+&gpu { status = "disabled"; };
+
+/* MT6360 (charger, LEDs, TCPC, OTG): LK's charging setup stays */
+&i2c5 { status = "disabled"; };
+
+/* not needed yet */
+&i2c3 { status = "disabled"; };
+&mmc1 { status = "disabled"; };
+&spi2 { status = "disabled"; };
+&spi5 { status = "disabled"; };
+&keypad { status = "disabled"; };
+&xhci { status = "disabled"; };
+
+/* MT6359 regulators are read-only (no DT constraints): UFS and USB run on LK's supplies */
+&ufshci {
+	/delete-property/ mediatek,ufs-support-va09;
+	/delete-property/ va09-supply;
+	/delete-property/ vcc-supply;
+	/delete-property/ vccq2-supply;
+};
+
+&ssusb {
+	/delete-property/ usb-role-switch;
+	/delete-property/ vbus-supply;
+	vusb33-supply = <&ms1_vusb33>;
+	dr_mode = "peripheral";
+};
+
+/* MT6359 interrupt: EINT 193 (virtual pin 209), as in the stock DTB */
+&pmic {
+	interrupts-extended = <&pio 193 IRQ_TYPE_LEVEL_HIGH>;
+};
+
+&mt6359rtc {
+	mediatek,year-base = <1968>;	/* LK's year 0 */
+	mode-recovery = <1>;		/* LK: RTC_PDN1 5:4 = 1 boots recovery */
+};

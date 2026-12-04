@@ -11,6 +11,7 @@
 #include <linux/mutex.h>
 #include <linux/of.h>
 #include <linux/platform_device.h>
+#include <linux/reboot-mode.h>
 #include <linux/regmap.h>
 #include <linux/rtc.h>
 #include <linux/mfd/mt6397/rtc.h>
@@ -250,6 +251,24 @@ exit:
 	return ret;
 }
 
+/* Reboot reason for the bootloader: RTC_PDN1 bits 5:4 (begonia LK: 1 = recovery) */
+static int mtk_rtc_reboot_mode_write(struct reboot_mode_driver *reboot,
+				     unsigned int magic)
+{
+	struct mt6397_rtc *rtc = container_of(reboot, struct mt6397_rtc, reboot);
+	int ret;
+
+	mutex_lock(&rtc->lock);
+	ret = regmap_update_bits(rtc->regmap, rtc->addr_base + RTC_PDN1,
+				 RTC_PDN1_REBOOT_MASK,
+				 (magic << RTC_PDN1_REBOOT_SHIFT) & RTC_PDN1_REBOOT_MASK);
+	if (!ret)
+		ret = mtk_rtc_write_trigger(rtc);
+	mutex_unlock(&rtc->lock);
+
+	return ret;
+}
+
 static const struct rtc_class_ops mtk_rtc_ops = {
 	.read_time  = mtk_rtc_read_time,
 	.set_time   = mtk_rtc_set_time,
@@ -302,6 +321,15 @@ static int mtk_rtc_probe(struct platform_device *pdev)
 	device_init_wakeup(&pdev->dev, 1);
 
 	rtc->rtc_dev->ops = &mtk_rtc_ops;
+
+	if (IS_ENABLED(CONFIG_REBOOT_MODE) &&
+	    of_property_present(pdev->dev.of_node, "mode-recovery")) {
+		rtc->reboot.dev = &pdev->dev;
+		rtc->reboot.write = mtk_rtc_reboot_mode_write;
+		ret = devm_reboot_mode_register(&pdev->dev, &rtc->reboot);
+		if (ret)
+			dev_warn(&pdev->dev, "reboot mode not registered: %d\n", ret);
+	}
 
 	return devm_rtc_register_device(rtc->rtc_dev);
 }

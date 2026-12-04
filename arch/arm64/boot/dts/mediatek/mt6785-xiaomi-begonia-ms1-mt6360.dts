@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/* power stage B: MT6360 core bound for a read-only register dump; charger, ADC, LEDs, rails and TCPC stay off */
+#include "mt6785-xiaomi-begonia-ms1.dts"
+
+&i2c5 {
+	status = "okay";
+
+	pmic@34 {
+		adc { status = "disabled"; };
+		charger { status = "disabled"; };
+		led-controller { status = "disabled"; };
+		regulator { status = "disabled"; };
+		tcpc { status = "disabled"; };
+	};
+};
