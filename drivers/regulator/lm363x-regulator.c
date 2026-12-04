@@ -320,6 +320,9 @@ static int lm363x_regulator_probe(struct platform_device *pdev)
 	struct gpio_desc *gpiod;
 	int ret;
 
+	/* begonia: regulators fallback for cells mfd left without a node */
+	if (!dev->of_node && dev->parent && dev->parent->of_node)
+		dev->of_node = of_get_child_by_name(dev->parent->of_node, "regulators");
 	cfg.dev = dev;
 	cfg.regmap = regmap;
 

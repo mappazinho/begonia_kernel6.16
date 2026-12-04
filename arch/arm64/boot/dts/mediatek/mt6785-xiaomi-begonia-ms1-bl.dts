@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* display step 5: LM36274 backlight and panel bias from Linux */
+#include "mt6785-xiaomi-begonia-ms1-drm.dts"
+
+/ {
+	panel_bl: led-backlight {
+		compatible = "led-backlight";
+		leds = <&bl_led>;
+		default-brightness-level = <800>;
+	};
+};
+
+&i2c0 {
+	status = "okay";
+
+	lm36274@11 {
+		/* the ti-lmu regulator cell matches lm363x, not lm36274 */
+		regulators {
+			compatible = "ti,lm363x-regulator";
+		};
+	};
+};
+
+&backlight {
+	bl_led: led {
+	};
+};
+
+&panel {
+	backlight = <&panel_bl>;
+	vddpos-supply = <&backlight_vddpos>;
+	vddneg-supply = <&backlight_vddneg>;
+};
