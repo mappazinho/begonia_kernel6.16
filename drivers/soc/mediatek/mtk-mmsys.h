@@ -80,6 +80,12 @@
 
 #define MMSYS_RST_NR(bank, bit) (((bank) * 32) + (bit))
 
+/* route entry that rejects a value outside its mask */
+#define MMSYS_ROUTE(from, to, reg_addr, reg_mask, selection)		\
+	{ DDP_COMPONENT_##from, DDP_COMPONENT_##to, reg_addr, reg_mask,	\
+	  (BUILD_BUG_ON_ZERO((reg_mask) == 0) +				\
+	   BUILD_BUG_ON_ZERO(~(reg_mask) & (selection)) + (selection)) }
+
 struct mtk_mmsys_routes {
 	u32 from_comp;
 	u32 to_comp;

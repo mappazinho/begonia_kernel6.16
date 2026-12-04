@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* display step 2: MM clocks, mmsys and mutex only; LK keeps scanning out */
+#include "mt6785-xiaomi-begonia-ms1-pd.dts"
+
+/* GCE has no driver here, fw_devlink would hold mmsys back */
+&mmsys { /delete-property/ mboxes; };
+
+/* IOMMU and SMI: next step */
+&iommu { status = "disabled"; };
+&smi_common { status = "disabled"; };
+&larb0 { status = "disabled"; };
+&larb1 { status = "disabled"; };
+&larb2 { status = "disabled"; };
+&larb3 { status = "disabled"; };
+&larb5 { status = "disabled"; };
+&larb6 { status = "disabled"; };
+
+/* display engines: DRM step */
+&ovl0 { status = "disabled"; };
+&ovl_2l0 { status = "disabled"; };
+&rdma0 { status = "disabled"; };
+&color0 { status = "disabled"; };
+&ccorr0 { status = "disabled"; };
+&aal0 { status = "disabled"; };
+&gamma0 { status = "disabled"; };
+&postmask0 { status = "disabled"; };
+&dither0 { status = "disabled"; };
+&ovl_2l1 { status = "disabled"; };
+&rdma1 { status = "disabled"; };
+&dsi0 { status = "disabled"; };
+&mipi_tx0 { status = "disabled"; };

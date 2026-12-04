@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* display step 3: IOMMU and SMI; larbs 2/3/5/6 stay off, their domains are not registered */
+#include "mt6785-xiaomi-begonia-ms1-mm.dts"
+
+&smi_common { status = "okay"; };
+&larb0 { status = "okay"; };
+&larb1 { status = "okay"; };
+&iommu { status = "okay"; };

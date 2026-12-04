@@ -44,6 +44,11 @@ static unsigned long const nt36672a_regulator_enable_loads[] = {
 	100000
 };
 
+struct nt36672a_panel_reset_seq {
+	int gpio_value;
+	unsigned int sleep_msecs;
+};
+
 struct nt36672a_panel_desc {
 	const struct drm_display_mode *display_mode;
 	const char *panel_name;
@@ -62,6 +67,9 @@ struct nt36672a_panel_desc {
 
 	unsigned int num_off_cmds;
 	const struct nt36672a_panel_cmd *off_cmds;
+
+	unsigned int num_reset_seq;
+	const struct nt36672a_panel_reset_seq *reset_seq;
 };
 
 struct nt36672a_panel {
@@ -147,22 +155,17 @@ static int nt36672a_panel_unprepare(struct drm_panel *panel)
 
 static int nt36672a_panel_power_on(struct nt36672a_panel *pinfo)
 {
+	unsigned int i;
 	int ret;
 
 	ret = regulator_bulk_enable(ARRAY_SIZE(pinfo->supplies), pinfo->supplies);
 	if (ret < 0)
 		return ret;
 
-	/*
-	 * As per downstream kernel, Reset sequence of Tianma FHD panel requires the panel to
-	 * be out of reset for 10ms, followed by being held in reset for 10ms. But for Android
-	 * AOSP, we needed to bump it upto 200ms otherwise we get white screen sometimes.
-	 * FIXME: Try to reduce this 200ms to a lesser value.
-	 */
-	gpiod_set_value(pinfo->reset_gpio, 1);
-	msleep(200);
-	gpiod_set_value(pinfo->reset_gpio, 0);
-	msleep(200);
+	for (i = 0; i < pinfo->desc->num_reset_seq; i++) {
+		gpiod_set_value(pinfo->reset_gpio, pinfo->desc->reset_seq[i].gpio_value);
+		msleep(pinfo->desc->reset_seq[i].sleep_msecs);
+	}
 
 	return 0;
 }
@@ -552,6 +555,12 @@ static const struct nt36672a_panel_cmd tianma_fhd_video_off_cmds[] = {
 	{ .data = {0xFF, 0x10} },
 };
 
+/* Tianma needs long reset delays, else the screen is sometimes white */
+static const struct nt36672a_panel_reset_seq tianma_fhd_video_reset_seq[] = {
+	{ .gpio_value = 1, .sleep_msecs = 200 },
+	{ .gpio_value = 0, .sleep_msecs = 200 },
+};
+
 static const struct drm_display_mode tianma_fhd_video_panel_default_mode = {
 	.clock		= 161331,
 
@@ -586,6 +595,81 @@ static const struct nt36672a_panel_desc tianma_fhd_video_panel_desc = {
 	.num_on_cmds_2 = ARRAY_SIZE(tianma_fhd_video_on_cmds_2),
 	.off_cmds = tianma_fhd_video_off_cmds,
 	.num_off_cmds = ARRAY_SIZE(tianma_fhd_video_off_cmds),
+	.reset_seq = tianma_fhd_video_reset_seq,
+	.num_reset_seq = ARRAY_SIZE(tianma_fhd_video_reset_seq),
+};
+
+static const struct nt36672a_panel_cmd csot_fhd_video_on_cmds_1[] = {
+	{ .data = {0xFF, 0x25} },
+	{ .data = {0xFB, 0x01} },
+	{ .data = {0x05, 0x04} },
+	{ .data = {0x13, 0x04} },
+	{ .data = {0xFF, 0x24} },
+	{ .data = {0xFB, 0x01} },
+	{ .data = {0xC3, 0x00} },
+	{ .data = {0xC4, 0x20} },
+	{ .data = {0xC2, 0x8E} },
+	{ .data = {0xFF, 0x10} },
+	{ .data = {0x35, 0x00} },
+	{ .data = {0x51, 0xFF} },
+	{ .data = {0x53, 0x24} },
+	{ .data = {0x55, 0x00} },
+};
+
+static const struct nt36672a_panel_cmd csot_fhd_video_on_cmds_2[] = {
+	{ .data = {0xFF, 0x24} },
+	{ .data = {0xFB, 0x01} },
+	{ .data = {0xC3, 0x01} },
+	{ .data = {0xC4, 0x05} },
+	{ .data = {0xFF, 0x10} },
+};
+
+static const struct nt36672a_panel_cmd csot_fhd_video_off_cmds[] = {
+	{ .data = {0xFF, 0x24} },
+	{ .data = {0xFB, 0x01} },
+	{ .data = {0xC3, 0x00} },
+	{ .data = {0xFF, 0x10} },
+};
+
+static const struct nt36672a_panel_reset_seq csot_fhd_video_reset_seq[] = {
+	{ .gpio_value = 1, .sleep_msecs = 10 },
+	{ .gpio_value = 0, .sleep_msecs = 120 },
+};
+
+static const struct drm_display_mode csot_fhd_video_panel_default_mode = {
+	.clock		= (1080 + 64 + 16 + 56) * (2340 + 14 + 2 + 10) * 60 / 1000,
+
+	.hdisplay	= 1080,
+	.hsync_start	= 1080 + 64,
+	.hsync_end	= 1080 + 64 + 16,
+	.htotal		= 1080 + 64 + 16 + 56,
+
+	.vdisplay	= 2340,
+	.vsync_start	= 2340 + 14,
+	.vsync_end	= 2340 + 14 + 2,
+	.vtotal		= 2340 + 14 + 2 + 10,
+
+	.type = DRM_MODE_TYPE_DRIVER | DRM_MODE_TYPE_PREFERRED,
+};
+
+static const struct nt36672a_panel_desc csot_fhd_video_panel_desc = {
+	.display_mode = &csot_fhd_video_panel_default_mode,
+
+	.width_mm = 69,
+	.height_mm = 150,
+
+	.mode_flags = MIPI_DSI_MODE_VIDEO |
+		      MIPI_DSI_MODE_VIDEO_SYNC_PULSE,
+	.format = MIPI_DSI_FMT_RGB888,
+	.lanes = 4,
+	.on_cmds_1 = csot_fhd_video_on_cmds_1,
+	.num_on_cmds_1 = ARRAY_SIZE(csot_fhd_video_on_cmds_1),
+	.on_cmds_2 = csot_fhd_video_on_cmds_2,
+	.num_on_cmds_2 = ARRAY_SIZE(csot_fhd_video_on_cmds_2),
+	.off_cmds = csot_fhd_video_off_cmds,
+	.num_off_cmds = ARRAY_SIZE(csot_fhd_video_off_cmds),
+	.reset_seq = csot_fhd_video_reset_seq,
+	.num_reset_seq = ARRAY_SIZE(csot_fhd_video_reset_seq),
 };
 
 static int nt36672a_panel_add(struct nt36672a_panel *pinfo)
@@ -609,6 +693,7 @@ static int nt36672a_panel_add(struct nt36672a_panel *pinfo)
 				     "failed to get reset gpio from DT\n");
 
 	drm_panel_init(&pinfo->base, dev, &panel_funcs, DRM_MODE_CONNECTOR_DSI);
+	pinfo->base.prepare_prev_first = true;
 
 	ret = drm_panel_of_backlight(&pinfo->base);
 	if (ret)
@@ -665,6 +750,7 @@ static void nt36672a_panel_remove(struct mipi_dsi_device *dsi)
 
 static const struct of_device_id tianma_fhd_video_of_match[] = {
 	{ .compatible = "tianma,fhd-video", .data = &tianma_fhd_video_panel_desc },
+	{ .compatible = "xiaomi,begonia-csot-nt36672a", .data = &csot_fhd_video_panel_desc },
 	{ },
 };
 MODULE_DEVICE_TABLE(of, tianma_fhd_video_of_match);
