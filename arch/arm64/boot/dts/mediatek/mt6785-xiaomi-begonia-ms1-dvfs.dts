@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * begonia ms1 + MT6360 + cpufreq: VPROC1 (big) and VPROC2 (LITTLE + CCI) are writable, the other MT6359
+ * rails stay read-only; VSRAM_PROC1/2 follow VPROC in hardware (+100 mV, 850-1118.75 mV, set up by LK).
+ * Vendor slew is 10 mV/us up, 7.5 mV/us down; ramp delay 5 mV/us leaves margin.
+ */
+#include "mt6785-xiaomi-begonia-ms1-mt6360.dts"
+
+&mt6359_vproc1_buck_reg {
+	regulator-min-microvolt = <600000>;
+	regulator-max-microvolt = <1118750>;
+	regulator-ramp-delay = <5000>;
+	regulator-always-on;
+};
+
+&mt6359_vproc2_buck_reg {
+	regulator-min-microvolt = <600000>;
+	regulator-max-microvolt = <1031250>;
+	regulator-ramp-delay = <5000>;
+	regulator-always-on;
+};
+
+&cci {
+	proc-supply = <&mt6359_vproc2_buck_reg>;
+};
+
+&cpu0 {
+	proc-supply = <&mt6359_vproc2_buck_reg>;
+};
+
+&cpu1 {
+	proc-supply = <&mt6359_vproc2_buck_reg>;
+};
+
+&cpu2 {
+	proc-supply = <&mt6359_vproc2_buck_reg>;
+};
+
+&cpu3 {
+	proc-supply = <&mt6359_vproc2_buck_reg>;
+};
+
+&cpu4 {
+	proc-supply = <&mt6359_vproc2_buck_reg>;
+};
+
+&cpu5 {
+	proc-supply = <&mt6359_vproc2_buck_reg>;
+};
+
+&cpu6 {
+	proc-supply = <&mt6359_vproc1_buck_reg>;
+};
+
+&cpu7 {
+	proc-supply = <&mt6359_vproc1_buck_reg>;
+};
+
