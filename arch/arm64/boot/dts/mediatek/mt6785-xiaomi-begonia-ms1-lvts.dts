@@ -1,0 +1,268 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * begonia ms1 + cpufreq + LVTS: efuse (vendor efusec@11c10000) with the LVTS calibration cells and the
+ * thermal controller from Xiaomi's 4.14 tree. CPU zones throttle their cluster from 85 C; 115 C is critical
+ * (vendor tscpu critical is 120 C).
+ */
+#include <dt-bindings/reset/mediatek,mt6785-resets.h>
+#include <dt-bindings/thermal/mediatek,lvts-thermal.h>
+#include <dt-bindings/thermal/thermal.h>
+#include "mt6785-xiaomi-begonia-ms1-dvfs.dts"
+
+&cpu0 {
+	#cooling-cells = <2>;
+};
+
+&cpu1 {
+	#cooling-cells = <2>;
+};
+
+&cpu2 {
+	#cooling-cells = <2>;
+};
+
+&cpu3 {
+	#cooling-cells = <2>;
+};
+
+&cpu4 {
+	#cooling-cells = <2>;
+};
+
+&cpu5 {
+	#cooling-cells = <2>;
+};
+
+&cpu6 {
+	#cooling-cells = <2>;
+};
+
+&cpu7 {
+	#cooling-cells = <2>;
+};
+
+/ {
+	thermal-zones {
+	big-cpu0-thermal {
+		polling-delay = <1000>;
+		polling-delay-passive = <100>;
+		thermal-sensors = <&lvts MT6785_BIG_CPU0>;
+
+		trips {
+			big_cpu0_alert: trip-alert {
+				temperature = <85000>;
+				hysteresis = <2000>;
+				type = "passive";
+			};
+
+			big_cpu0_crit: trip-crit {
+				temperature = <115000>;
+				hysteresis = <2000>;
+				type = "critical";
+			};
+		};
+
+		cooling-maps {
+			map0 {
+				trip = <&big_cpu0_alert>;
+				cooling-device = <&cpu6 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu7 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+			};
+		};
+	};
+
+	big-cpu1-thermal {
+		polling-delay = <1000>;
+		polling-delay-passive = <100>;
+		thermal-sensors = <&lvts MT6785_BIG_CPU1>;
+
+		trips {
+			big_cpu1_alert: trip-alert {
+				temperature = <85000>;
+				hysteresis = <2000>;
+				type = "passive";
+			};
+
+			big_cpu1_crit: trip-crit {
+				temperature = <115000>;
+				hysteresis = <2000>;
+				type = "critical";
+			};
+		};
+
+		cooling-maps {
+			map0 {
+				trip = <&big_cpu1_alert>;
+				cooling-device = <&cpu6 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu7 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+			};
+		};
+	};
+
+	little-cpu0-thermal {
+		polling-delay = <1000>;
+		polling-delay-passive = <100>;
+		thermal-sensors = <&lvts MT6785_LITTLE_CPU0>;
+
+		trips {
+			little_cpu0_alert: trip-alert {
+				temperature = <85000>;
+				hysteresis = <2000>;
+				type = "passive";
+			};
+
+			little_cpu0_crit: trip-crit {
+				temperature = <115000>;
+				hysteresis = <2000>;
+				type = "critical";
+			};
+		};
+
+		cooling-maps {
+			map0 {
+				trip = <&little_cpu0_alert>;
+				cooling-device = <&cpu0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu1 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu2 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu3 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+			};
+		};
+	};
+
+	little-cpu1-thermal {
+		polling-delay = <1000>;
+		polling-delay-passive = <100>;
+		thermal-sensors = <&lvts MT6785_LITTLE_CPU1>;
+
+		trips {
+			little_cpu1_alert: trip-alert {
+				temperature = <85000>;
+				hysteresis = <2000>;
+				type = "passive";
+			};
+
+			little_cpu1_crit: trip-crit {
+				temperature = <115000>;
+				hysteresis = <2000>;
+				type = "critical";
+			};
+		};
+
+		cooling-maps {
+			map0 {
+				trip = <&little_cpu1_alert>;
+				cooling-device = <&cpu0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu1 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu2 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu3 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+			};
+		};
+	};
+
+	little-cpu2-thermal {
+		polling-delay = <1000>;
+		polling-delay-passive = <100>;
+		thermal-sensors = <&lvts MT6785_LITTLE_CPU2>;
+
+		trips {
+			little_cpu2_alert: trip-alert {
+				temperature = <85000>;
+				hysteresis = <2000>;
+				type = "passive";
+			};
+
+			little_cpu2_crit: trip-crit {
+				temperature = <115000>;
+				hysteresis = <2000>;
+				type = "critical";
+			};
+		};
+
+		cooling-maps {
+			map0 {
+				trip = <&little_cpu2_alert>;
+				cooling-device = <&cpu0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu1 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu2 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu3 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
+						 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+			};
+		};
+	};
+
+	gpu0-thermal {
+		polling-delay = <1000>;
+		polling-delay-passive = <100>;
+		thermal-sensors = <&lvts MT6785_GPU0>;
+
+		trips {
+			gpu0_crit: trip-crit {
+				temperature = <115000>;
+				hysteresis = <2000>;
+				type = "critical";
+			};
+		};
+	};
+
+	gpu1-thermal {
+		polling-delay = <1000>;
+		polling-delay-passive = <100>;
+		thermal-sensors = <&lvts MT6785_GPU1>;
+
+		trips {
+			gpu1_crit: trip-crit {
+				temperature = <115000>;
+				hysteresis = <2000>;
+				type = "critical";
+			};
+		};
+	};
+
+	vpu-thermal {
+		polling-delay = <1000>;
+		polling-delay-passive = <100>;
+		thermal-sensors = <&lvts MT6785_VPU>;
+
+		trips {
+			vpu_crit: trip-crit {
+				temperature = <115000>;
+				hysteresis = <2000>;
+				type = "critical";
+			};
+		};
+	};
+	};
+
+	soc {
+	efuse: efuse@11c10000 {
+		compatible = "mediatek,mt6785-efuse", "mediatek,efuse";
+		reg = <0 0x11c10000 0 0x1000>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		lvts_efuse_data1: lvts1-calib@1b0 {
+			reg = <0x1b0 0x20>;
+		};
+
+		lvts_efuse_data2: lvts2-calib@93c {
+			reg = <0x93c 0x18>;
+		};
+	};
+
+	lvts: thermal-sensor@1100b000 {
+		compatible = "mediatek,mt6785-lvts";
+		reg = <0 0x1100b000 0 0x1000>;
+		interrupts = <GIC_SPI 100 IRQ_TYPE_LEVEL_LOW>;
+		clocks = <&infracfg CLK_INFRA_THERM>;
+		resets = <&infracfg MT6785_INFRA_THERM_CTRL_RST>;
+		nvmem-cells = <&lvts_efuse_data1 &lvts_efuse_data2>;
+		nvmem-cell-names = "lvts-calib-data-1", "lvts-calib-data-2";
+		#thermal-sensor-cells = <1>;
+	};
+	};
+};
