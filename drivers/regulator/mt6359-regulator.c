@@ -512,6 +512,20 @@ static const struct regulator_ops *mt6359_ro_ops(const struct regulator_ops *ops
 	return NULL;
 }
 
+/* VPROC1/2 with a DT max voltage keep full ops and constraints in read-only mode */
+static bool mt6359_ro_writable(struct device_node *np, const struct regulator_desc *desc)
+{
+	struct device_node *child;
+	bool w;
+
+	if (!np || (desc->id != MT6359_ID_VPROC1 && desc->id != MT6359_ID_VPROC2))
+		return false;
+	child = of_get_child_by_name(np, desc->of_match);
+	w = of_property_present(child, "regulator-max-microvolt");
+	of_node_put(child);
+	return w;
+}
+
 /* The array is indexed by id(MT6359_ID_XXX) */
 static struct mt6359_regulator_info mt6359_regulators[] = {
 	MT6359_BUCK("buck_vs1", VS1, 800000, 2200000, 12500,
@@ -995,6 +1009,8 @@ static int mt6359_regulator_probe(struct platform_device *pdev)
 	struct regulator_config config = {};
 	struct regulator_dev *rdev;
 	struct mt6359_regulator_info *mt6359_info;
+	const char *ro_match[MT6359_MAX_REGULATOR] = {};
+	struct device_node *ro_np = NULL;
 	int i, hw_ver, ret;
 
 	ret = regmap_read(mt6397->regmap, MT6359P_HWCID, &hw_ver);
@@ -1013,10 +1029,16 @@ static int mt6359_regulator_probe(struct platform_device *pdev)
 					   sizeof(*mt6359_info) * MT6359_MAX_REGULATOR, GFP_KERNEL);
 		if (!mt6359_info)
 			return -ENOMEM;
+		ro_np = of_get_child_by_name(mt6397->dev->of_node, "regulators");
 		for (i = 0; i < MT6359_MAX_REGULATOR; i++) {
+			if (mt6359_ro_writable(ro_np, &mt6359_info[i].desc)) {
+				dev_warn(&pdev->dev, "%s writable\n", mt6359_info[i].desc.name);
+				continue;
+			}
 			mt6359_info[i].desc.ops = mt6359_ro_ops(mt6359_info[i].desc.ops);
 			if (!mt6359_info[i].desc.ops)
 				return -EINVAL;
+			ro_match[i] = mt6359_info[i].desc.of_match;
 			mt6359_info[i].desc.of_match = NULL;
 		}
 		dev_warn(&pdev->dev, "read-only mode\n");
@@ -1026,6 +1048,14 @@ static int mt6359_regulator_probe(struct platform_device *pdev)
 	config.regmap = mt6397->regmap;
 	for (i = 0; i < MT6359_MAX_REGULATOR; i++, mt6359_info++) {
 		config.driver_data = mt6359_info;
+		config.of_node = NULL;
+		if (ro_np && ro_match[i]) {
+			config.of_node = of_get_child_by_name(ro_np, ro_match[i]);
+			if (of_property_present(config.of_node, "regulator-coupled-with")) {
+				of_node_put(config.of_node);
+				config.of_node = NULL;
+			}
+		}
 		rdev = devm_regulator_register(&pdev->dev, &mt6359_info->desc, &config);
 		if (IS_ERR(rdev)) {
 			dev_err(&pdev->dev, "failed to register %s\n", mt6359_info->desc.name);
