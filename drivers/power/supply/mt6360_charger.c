@@ -414,7 +414,7 @@ static int mt6360_charger_set_mivr(struct mt6360_chg_info *mci,
 
 	linear_range_get_selector_within(&mt6360_chg_range[MT6360_RANGE_VMIVR], val->intval, &sel);
 	return regmap_update_bits(mci->regmap,
-				  MT6360_PMU_CHG_CTRL3,
+				  MT6360_PMU_CHG_CTRL6,
 				  MT6360_VMIVR_MASK,
 				  sel << MT6360_VMIVR_SHFT);
 }
@@ -667,18 +667,10 @@ static void mt6360_handle_chrdet_ext_evt(struct mt6360_chg_info *mci)
 	}
 	mci->pwr_rdy = pwr_rdy;
 	dev_dbg(mci->dev, "Received vbus interrupt, pwr_rdy = %d\n", pwr_rdy);
-	if (!pwr_rdy) {
+	/* begonia: BC1.2 is not enabled, it would disturb the USB gadget */
+	if (!pwr_rdy)
 		mci->psy_usb_type = POWER_SUPPLY_USB_TYPE_UNKNOWN;
-		power_supply_changed(mci->psy);
-
-	}
-	ret = regmap_update_bits(mci->regmap,
-				 MT6360_PMU_DEVICE_TYPE,
-				 MT6360_USBCHGEN_MASK,
-				 pwr_rdy ? MT6360_USBCHGEN_MASK : 0);
-	if (ret < 0)
-		goto out;
-	mci->bc12_en = pwr_rdy;
+	power_supply_changed(mci->psy);
 out:
 	mutex_unlock(&mci->chgdet_lock);
 }

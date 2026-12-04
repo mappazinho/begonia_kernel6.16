@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* begonia ms1-pd + MT6360 charger; keeps LK's current and voltage settings */
+#include "mt6785-xiaomi-begonia-ms1-pd.dts"
+
+&i2c5 {
+	pmic@34 {
+		charger {
+			status = "okay";
+			richtek,vinovp-microvolt = <14500000>;
+
+			/* no range, so the regulator core leaves the boost voltage alone */
+			usb-otg-vbus-regulator {
+				/delete-property/ regulator-min-microvolt;
+				/delete-property/ regulator-max-microvolt;
+			};
+		};
+	};
+};
