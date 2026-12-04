@@ -468,6 +468,50 @@ static const struct regulator_ops mt6359p_vemc_ops = {
 	.get_status = mt6359_get_status,
 };
 
+/* Read-only ops: no enable, disable, voltage or mode writes */
+static const struct regulator_ops mt6359_ro_linear_ops = {
+	.list_voltage = regulator_list_voltage_linear,
+	.map_voltage = regulator_map_voltage_linear,
+	.get_voltage_sel = regulator_get_voltage_sel_regmap,
+	.is_enabled = regulator_is_enabled_regmap,
+	.get_status = mt6359_get_status,
+	.get_mode = mt6359_regulator_get_mode,
+};
+
+static const struct regulator_ops mt6359_ro_table_ops = {
+	.list_voltage = regulator_list_voltage_table,
+	.map_voltage = regulator_map_voltage_iterate,
+	.get_voltage_sel = regulator_get_voltage_sel_regmap,
+	.is_enabled = regulator_is_enabled_regmap,
+	.get_status = mt6359_get_status,
+};
+
+static const struct regulator_ops mt6359_ro_fixed_ops = {
+	.is_enabled = regulator_is_enabled_regmap,
+	.get_status = mt6359_get_status,
+};
+
+static const struct regulator_ops mt6359p_ro_vemc_ops = {
+	.list_voltage = regulator_list_voltage_table,
+	.map_voltage = regulator_map_voltage_iterate,
+	.get_voltage_sel = mt6359p_vemc_get_voltage_sel,
+	.is_enabled = regulator_is_enabled_regmap,
+	.get_status = mt6359_get_status,
+};
+
+static const struct regulator_ops *mt6359_ro_ops(const struct regulator_ops *ops)
+{
+	if (ops == &mt6359_volt_linear_ops)
+		return &mt6359_ro_linear_ops;
+	if (ops == &mt6359_volt_table_ops)
+		return &mt6359_ro_table_ops;
+	if (ops == &mt6359_volt_fixed_ops)
+		return &mt6359_ro_fixed_ops;
+	if (ops == &mt6359p_vemc_ops)
+		return &mt6359p_ro_vemc_ops;
+	return NULL;
+}
+
 /* The array is indexed by id(MT6359_ID_XXX) */
 static struct mt6359_regulator_info mt6359_regulators[] = {
 	MT6359_BUCK("buck_vs1", VS1, 800000, 2200000, 12500,
@@ -961,6 +1005,22 @@ static int mt6359_regulator_probe(struct platform_device *pdev)
 		mt6359_info = mt6359p_regulators;
 	else
 		mt6359_info = mt6359_regulators;
+
+	dev_info(&pdev->dev, "HWCID 0x%04x\n", hw_ver);
+	if (IS_ENABLED(CONFIG_REGULATOR_MT6359_READONLY)) {
+		/* Copy with read-only ops and no DT constraints, so the core writes nothing */
+		mt6359_info = devm_kmemdup(&pdev->dev, mt6359_info,
+					   sizeof(*mt6359_info) * MT6359_MAX_REGULATOR, GFP_KERNEL);
+		if (!mt6359_info)
+			return -ENOMEM;
+		for (i = 0; i < MT6359_MAX_REGULATOR; i++) {
+			mt6359_info[i].desc.ops = mt6359_ro_ops(mt6359_info[i].desc.ops);
+			if (!mt6359_info[i].desc.ops)
+				return -EINVAL;
+			mt6359_info[i].desc.of_match = NULL;
+		}
+		dev_warn(&pdev->dev, "read-only mode\n");
+	}
 
 	config.dev = mt6397->dev;
 	config.regmap = mt6397->regmap;

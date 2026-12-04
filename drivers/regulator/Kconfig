@@ -907,6 +907,13 @@ config REGULATOR_MT6359
 	  This driver supports the control of different power rails of device
 	  through regulator interface.
 
+config REGULATOR_MT6359_READONLY
+	bool "MT6359 regulators read-only"
+	depends on REGULATOR_MT6359
+	help
+	  Register the MT6359 rails with read-only ops and without DT
+	  constraints, for checking the bootloader's rail state.
+
 config REGULATOR_MT6360
 	tristate "MT6360 SubPMIC Regulator"
 	depends on MFD_MT6360
