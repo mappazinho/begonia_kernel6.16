@@ -390,7 +390,7 @@ static int mt6359_read_imp(struct mt6359_auxadc *adc_dev, int *vbat, int *ibat)
 		return ret;
 
 	if (vbat)
-		*vbat = val_v;
+		*vbat = val_v & GENMASK(14, 0);
 	if (ibat)
 		*ibat = val_i;
 
