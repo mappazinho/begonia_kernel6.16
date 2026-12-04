@@ -80,4 +80,13 @@
 #define MT8192_AP_MD1   15
 #define MT8192_AP_MD2   16
 
+#define MT6785_BIG_CPU0	0
+#define MT6785_BIG_CPU1	1
+#define MT6785_LITTLE_CPU0	2
+#define MT6785_LITTLE_CPU1	3
+#define MT6785_LITTLE_CPU2	4
+#define MT6785_GPU0	5
+#define MT6785_GPU1	6
+#define MT6785_VPU	7
+
 #endif /* __MEDIATEK_LVTS_DT_H */

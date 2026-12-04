@@ -1765,6 +1765,62 @@ static const struct lvts_data mt7988_lvts_ap_data = {
 	.gt_calib_bit_offset = 24,
 };
 
+/* MT6785 (Xiaomi 4.14 mtk_lvts_tc.c): 0x81/0x85 device commands, auto RCK, EDATA = efuse count_r */
+static const u32 mt6785_conn_cmds[] = { 0x8103FFFF, 0x8502FF55 };
+
+static const u32 mt6785_init_cmds[] = {
+	0x81030420, 0x81030500, 0x81030300, 0x810308C3, 0x8103098D,
+	0x81030C7C, 0x81030AA8, 0x81030B04, 0x81030E01, 0x810306B8
+};
+
+static const struct lvts_ctrl_data mt6785_lvts_data_ctrl[] = {
+	{
+		.lvts_sensor = {
+			{ .dt_id = MT6785_BIG_CPU0, .cal_offsets = { 24, 25, 26 } },
+			{ .dt_id = MT6785_BIG_CPU1, .cal_offsets = { 28, 29, 30 } }
+		},
+		VALID_SENSOR_MAP(1, 1, 0, 0),
+		.offset = 0x0,
+	},
+	{
+		.lvts_sensor = {
+			{ .dt_id = MT6785_LITTLE_CPU0, .cal_offsets = { 32, 33, 34 } },
+			{ .dt_id = MT6785_LITTLE_CPU1, .cal_offsets = { 36, 37, 38 } },
+			{ .dt_id = MT6785_LITTLE_CPU2, .cal_offsets = { 40, 41, 42 } }
+		},
+		VALID_SENSOR_MAP(1, 1, 1, 0),
+		.offset = 0x100,
+	},
+	{
+		.lvts_sensor = {
+			{ .dt_id = MT6785_GPU0, .cal_offsets = { 44, 45, 46 } },
+			{ .dt_id = MT6785_GPU1, .cal_offsets = { 48, 49, 50 } }
+		},
+		VALID_SENSOR_MAP(1, 1, 0, 0),
+		.offset = 0x200,
+	},
+	{
+		.lvts_sensor = {
+			{ .dt_id = MT6785_VPU, .cal_offsets = { 52, 53, 54 } }
+		},
+		VALID_SENSOR_MAP(1, 0, 0, 0),
+		.offset = 0x300,
+	}
+};
+
+static const struct lvts_data mt6785_lvts_data = {
+	.lvts_ctrl	= mt6785_lvts_data_ctrl,
+	.conn_cmd	= mt6785_conn_cmds,
+	.init_cmd	= mt6785_init_cmds,
+	.num_lvts_ctrl	= ARRAY_SIZE(mt6785_lvts_data_ctrl),
+	.num_conn_cmd	= ARRAY_SIZE(mt6785_conn_cmds),
+	.num_init_cmd	= ARRAY_SIZE(mt6785_init_cmds),
+	.temp_factor	= LVTS_COEFF_A_MT7988,
+	.temp_offset	= LVTS_COEFF_B_MT7988,
+	.gt_calib_bit_offset = 0,
+	.def_calibration = 19000,
+};
+
 static const struct lvts_data mt8186_lvts_data = {
 	.lvts_ctrl	= mt8186_lvts_data_ctrl,
 	.conn_cmd	= default_conn_cmds,
@@ -1858,6 +1914,7 @@ static const struct lvts_data mt8195_lvts_ap_data = {
 
 static const struct of_device_id lvts_of_match[] = {
 	{ .compatible = "mediatek,mt7988-lvts-ap", .data = &mt7988_lvts_ap_data },
+	{ .compatible = "mediatek,mt6785-lvts", .data = &mt6785_lvts_data },
 	{ .compatible = "mediatek,mt8186-lvts", .data = &mt8186_lvts_data },
 	{ .compatible = "mediatek,mt8188-lvts-mcu", .data = &mt8188_lvts_mcu_data },
 	{ .compatible = "mediatek,mt8188-lvts-ap", .data = &mt8188_lvts_ap_data },
