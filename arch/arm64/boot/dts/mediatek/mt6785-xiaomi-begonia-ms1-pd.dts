@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* begonia ms1 + cpufreq + LVTS + SCPSYS: only the MM domain (display) is registered */
+#include "mt6785-xiaomi-begonia-ms1-lvts.dts"
+
+/* children ignore status, so the MM subdomains go */
+&spm {
+	power-domain@MT6785_POWER_DOMAIN_AUDIO { status = "disabled"; };
+	power-domain@MT6785_POWER_DOMAIN_CONN { status = "disabled"; };
+	power-domain@MT6785_POWER_DOMAIN_MD { status = "disabled"; };
+
+	power-domain@MT6785_POWER_DOMAIN_MM {
+		/delete-node/ power-domain@MT6785_POWER_DOMAIN_CAM;
+		/delete-node/ power-domain@MT6785_POWER_DOMAIN_ISP;
+		/delete-node/ power-domain@MT6785_POWER_DOMAIN_VDEC;
+		/delete-node/ power-domain@MT6785_POWER_DOMAIN_VENC;
+	};
+};
+
+/* MFG needs the coupled VGPU/VSRAM rails, which have no constraints yet */
+&mfg_async { status = "disabled"; };
