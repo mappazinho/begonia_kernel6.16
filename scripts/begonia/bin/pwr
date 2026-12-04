@@ -1,0 +1,103 @@
+#!/bin/busybox sh
+# pwr regs|adc|temp|all|guard: read-only power state and a battery/thermal guard
+
+LOG=/dev/kmsg
+
+# LK: NTC pull-up 24 kOhm to 2800 mV; 10k NTC table (R at 30/35 C matches LK's printout)
+ntc_temp() {  # $1 = mV on BAT_TEMP -> integer C (or "?")
+	awk -v v="$1" 'BEGIN {
+		if (v <= 0 || v >= 2800) { print "?"; exit }
+		r = 24000 * v / (2800 - v)
+		n = split("-20 68237 -15 53650 -10 42506 -5 33892 0 27219 5 22021 10 17926 15 14674 20 12081 25 10000 30 8315 35 6948 40 5834 45 4917 50 4161 55 3535 60 3014 65 2586 70 2228", a, " ")
+		if (r >= a[2]) { print "?"; exit }
+		for (i = 3; i < n; i += 2) if (r >= a[i + 1]) {
+			t = a[i - 2] + (a[i] - a[i - 2]) * (a[i - 1] - r) / (a[i - 1] - a[i + 1])
+			printf "%d\n", t; exit
+		}
+		print "?"
+	}'
+}
+
+adc_mv() {  # $1 = channel label -> mV (raw * scale / 2^bits)
+	for l in /sys/bus/iio/devices/iio:device*/in_*_label; do
+		[ -e "$l" ] || return 1
+		[ "$(cat $l)" = "$1" ] || continue
+		b=${l%_label}
+		raw=$(cat ${b}_raw 2>/dev/null) || return 1
+		sc=$(cat ${b}_scale 2>/dev/null) || return 1
+		case $1 in bat_adc|batt_v|tsx_temp|hp_ofs_cal|dcxo_temp) bits=32768 ;; *) bits=4096 ;; esac
+		awk -v r="$raw" -v s="$sc" -v b="$bits" 'BEGIN { printf "%d\n", (r % b) * s / b }'  # % b drops a stray ready bit
+		return 0
+	done
+	return 1
+}
+
+regs() {
+	echo "name                 uV        state    status   mode"
+	for r in /sys/class/regulator/regulator.*; do
+		[ -e $r/name ] || continue
+		printf '%-20s %-9s %-8s %-8s %s\n' "$(cat $r/name)" "$(cat $r/microvolts 2>/dev/null || echo -)" \
+			"$(cat $r/state 2>/dev/null || echo -)" "$(cat $r/status 2>/dev/null || echo -)" \
+			"$(cat $r/opmode 2>/dev/null || echo -)"
+	done
+}
+
+adc() {
+	for l in /sys/bus/iio/devices/iio:device*/in_*_label; do
+		[ -e "$l" ] || { echo "no IIO channels"; return; }
+		n=$(cat $l); b=${l%_label}
+		printf '%-12s raw %-6s %s mV\n' "$n" "$(cat ${b}_raw 2>/dev/null || echo err)" "$(adc_mv $n || echo ?)"
+	done
+	v=$(adc_mv batt_temp) && echo "battery: $(ntc_temp $v) C (BAT_TEMP $v mV)"
+}
+
+temp() {
+	for z in /sys/class/thermal/thermal_zone*; do
+		[ -e $z/temp ] || { echo "no thermal zones"; return; }
+		echo "$(cat $z/type): $(cat $z/temp 2>/dev/null || echo err) mC"
+	done
+}
+
+trip() {
+	echo "pwrguard: TRIP: $1, rebooting to recovery (stock kernel manages charging)" > $LOG
+	if [ -e /tmp/pwrguard.dry ]; then echo "pwrguard: dry run, no reboot" > $LOG; return; fi
+	sync; sleep 2
+	reboot-reason recovery
+}
+
+guard() {
+	low=0; n=0; said=""
+	while true; do
+		sleep 10
+		n=$((n + 10))
+		[ -e /tmp/pwrguard.off ] && continue
+		v=$(adc_mv bat_adc || adc_mv batt_v) || v=""
+		tv=$(adc_mv batt_temp) || tv=""
+		t=$([ -n "$tv" ] && ntc_temp $tv || echo "?")
+		hot=0
+		for z in /sys/class/thermal/thermal_zone*/temp; do
+			[ -e $z ] || break
+			zt=$(cat $z 2>/dev/null) || continue
+			[ "$zt" -gt 95000 ] 2>/dev/null && hot=$zt
+		done
+		[ $((n % 60)) -eq 0 ] && echo "pwrguard: vbat ${v:-?} mV, tbat $t C" > $LOG
+		[ "$hot" -gt 0 ] && trip "thermal zone at $hot mC"
+		if [ -z "$v" ] || [ "$t" = "?" ] || [ "$v" -lt 2500 ] || [ "$v" -gt 4700 ] || [ "$t" -lt -30 ] || [ "$t" -gt 100 ]; then
+			[ -z "$said" ] && echo "pwrguard: implausible vbat '$v' / tbat '$t', battery checks off" > $LOG
+			said=1; continue
+		fi
+		[ "$t" -ge 55 ] && trip "battery $t C"
+		[ "$t" -ge 45 ] && [ "$v" -ge 4100 ] && trip "battery $t C at $v mV (stock CV is 4.09 V above 45 C)"
+		if [ "$v" -lt 3400 ]; then low=$((low + 1)); else low=0; fi
+		[ $low -ge 3 ] && trip "battery $v mV (stock shutdown 3.4 V)"
+	done
+}
+
+case "$1" in
+regs) regs ;;
+adc) adc ;;
+temp) temp ;;
+all|"") regs; echo; adc; echo; temp ;;
+guard) guard ;;
+*) echo "usage: pwr regs|adc|temp|all|guard"; exit 1 ;;
+esac
