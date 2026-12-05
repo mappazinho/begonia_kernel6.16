@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/* USB host on top of the fuel-gauge stage */
+#include "mt6785-xiaomi-begonia-ms1-gauge.dts"
+#include "begonia-ms1-otg.dtsi"

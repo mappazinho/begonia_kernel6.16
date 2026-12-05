@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/* USB host: mtu3 dual role (userspace role switch, device by default), MT6360 charger + OTG boost */
+
+&i2c5 {
+	pmic@34 {
+		charger {
+			status = "okay";
+			richtek,vinovp-microvolt = <14500000>;
+
+			/* no range, so the regulator core leaves the boost voltage alone */
+			usb-otg-vbus-regulator {
+				/delete-property/ regulator-min-microvolt;
+				/delete-property/ regulator-max-microvolt;
+			};
+		};
+	};
+};
+
+&ssusb {
+	dr_mode = "otg";
+	usb-role-switch;
+	role-switch-default-mode = "peripheral";
+	vbus-supply = <&otg_vbus_regulator>;
+};
+
+&xhci {
+	status = "okay";
+};
