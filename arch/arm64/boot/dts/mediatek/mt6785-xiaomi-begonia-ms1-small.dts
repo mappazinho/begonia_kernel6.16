@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/* small devices on top of the Wi-Fi stage */
+#include "mt6785-xiaomi-begonia-ms1-wifi.dts"
+#include "begonia-ms1-small.dtsi"

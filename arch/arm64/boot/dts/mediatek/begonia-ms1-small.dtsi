@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/* MT6360 LEDs + LDOs, microSD, VIBR haptic; values from the stock DT */
+
+/ {
+	haptic {
+		compatible = "regulator-haptic";
+		haptic-supply = <&mt6359_vibr_ldo_reg>;
+		max-microvolt = <2800000>;
+		min-microvolt = <2800000>;
+	};
+};
+
+&mt6359_vibr_ldo_reg {
+	mediatek,ro-writable;
+	regulator-min-microvolt = <2800000>;
+	regulator-max-microvolt = <2800000>;
+};
+
+&i2c5 {
+	pmic@34 {
+		led-controller {
+			status = "okay";
+
+			led@0 {
+				led-max-microamp = <12000>;
+			};
+
+			led@4 {
+				flash-max-microamp = <500000>;
+				led-max-microamp = <150000>;
+			};
+
+			led@5 {
+				flash-max-microamp = <500000>;
+				led-max-microamp = <150000>;
+			};
+		};
+
+		regulator {
+			status = "okay";
+
+			/* rails LK set up for DRAM, APU, fingerprint and touch: never let late cleanup switch them off */
+			buck1 { regulator-always-on; regulator-boot-on; };
+			buck2 { regulator-always-on; regulator-boot-on; };
+			ldo1 { regulator-always-on; regulator-boot-on; };
+			ldo2 { regulator-always-on; regulator-boot-on; };
+			ldo3 { regulator-max-microvolt = <3600000>; };
+			ldo5 { regulator-max-microvolt = <3600000>; };
+		};
+	};
+};
+
+&mmc1 {
+	/* pulled up: high with the slot empty (verified 2026-12-05) */
+	cd-gpios = <&pio 8 GPIO_ACTIVE_LOW>;
+	status = "okay";
+};
