@@ -655,4 +655,5 @@ source "drivers/misc/pvpanic/Kconfig"
 source "drivers/misc/mchp_pci1xxxx/Kconfig"
 source "drivers/misc/keba/Kconfig"
 source "drivers/misc/mediatek/Kconfig"
+source "drivers/misc/mediatek/connectivity-bt/Kconfig"
 endmenu

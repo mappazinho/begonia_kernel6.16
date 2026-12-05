@@ -1,0 +1,6 @@
+config BEGONIA_BT
+	bool "MT6785 begonia Bluetooth (/dev/stpbt over WMT/STP)"
+	depends on BEGONIA_CONNSYS
+	help
+	  Vendor legacy MT66xx Bluetooth character device, built in. Opening
+	  /dev/stpbt powers BT on through WMT.

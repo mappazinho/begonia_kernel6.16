@@ -29,6 +29,7 @@ ccflags-y += -DCONFIG_MTK_BTIF
 ccflags-y += -DCONFIG_MTK_CONNSYS_DEDICATED_LOG_PATH
 ccflags-y += -DCONFIG_MTK_PMIC_CHIP_MT6359
 ccflags-y += -DMTK_WCN_REMOVE_KERNEL_MODULE
+ccflags-$(CONFIG_BEGONIA_BT) += -DCONFIG_MTK_COMBO_BT
 obj-y += adapter/wmt_build_in_adapter.o wmt_drv.o
 wmt_drv-y += common_main/platform/mt6785.o
 wmt_drv-y += common_main/platform/wmt_plat_alps.o
