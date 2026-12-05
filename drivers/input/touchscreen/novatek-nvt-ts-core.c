@@ -15,8 +15,8 @@
 
 #include "novatek-nvt-ts.h"
 
-/* wait after panel prepare so the panel is enabled (video running) before the FW upload */
-static unsigned int upload_delay_ms = 300;
+/* extra wait after the panel is enabled (video running) before the FW upload */
+static unsigned int upload_delay_ms = 50;
 module_param(upload_delay_ms, uint, 0644);
 
 static const int nvt_ts_irq_type[4] = {
@@ -157,6 +157,11 @@ static void nvt_ts_panel_prepare_work(struct work_struct *work)
 	struct nvt_ts_data *data = container_of(work, struct nvt_ts_data, panel_follower_prepare_work);
 	int ret;
 
+	struct drm_panel *panel = data->panel_follower.panel;
+
+	/* MTK DSI starts video before the panel enable: wait for it (5 s max) */
+	for (int i = 0; i < 250 && READ_ONCE(panel->prepared) && !READ_ONCE(panel->enabled); i++)
+		msleep(20);
 	msleep(upload_delay_ms);
 	ret = nvt_ts_start(data->input);
 	if (!ret) {
