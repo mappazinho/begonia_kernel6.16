@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/* Mali-G76 DVFS: 8 stock OPPs, VGPU11 + VPU (VSRAM_GPU) writable and coupled, MFGPLL as the clock */
+
+/ {
+	gpu_opp_ms1: opp-table-gpu-ms1 {
+		compatible = "operating-points-v2";
+		opp-shared;
+
+		opp-270000000 {
+			opp-hz = /bits/ 64 <270000000>;
+			opp-microvolt = <612500>;
+		};
+
+		opp-345000000 {
+			opp-hz = /bits/ 64 <345000000>;
+			opp-microvolt = <631250>;
+		};
+
+		opp-420000000 {
+			opp-hz = /bits/ 64 <420000000>;
+			opp-microvolt = <650000>;
+		};
+
+		opp-495000000 {
+			opp-hz = /bits/ 64 <495000000>;
+			opp-microvolt = <668750>;
+		};
+
+		opp-570000000 {
+			opp-hz = /bits/ 64 <570000000>;
+			opp-microvolt = <687500>;
+		};
+
+		opp-648000000 {
+			opp-hz = /bits/ 64 <648000000>;
+			opp-microvolt = <712500>;
+		};
+
+		opp-720000000 {
+			opp-hz = /bits/ 64 <720000000>;
+			opp-microvolt = <743750>;
+		};
+
+		opp-806000000 {
+			opp-hz = /bits/ 64 <806000000>;
+			opp-microvolt = <781250>;
+		};
+	};
+};
+
+&mt6359_vgpu11_buck_reg {
+	mediatek,ro-writable;
+	regulator-min-microvolt = <550000>;
+	/* MT6785T top OPP; nothing above stock */
+	regulator-max-microvolt = <781250>;
+};
+
+&mt6359_vpu_buck_reg {
+	mediatek,ro-writable;
+	regulator-min-microvolt = <850000>;
+	regulator-max-microvolt = <881250>;
+};
+
+&mfg_async {
+	status = "okay";
+};
+
+&gpu {
+	operating-points-v2 = <&gpu_opp_ms1>;
+	/delete-property/ #cooling-cells;
+	/* MFG power domains are off when this runs */
+	assigned-clocks = <&topckgen CLK_TOP_MFG>, <&apmixedsys CLK_APMIXED_MFGPLL>;
+	assigned-clock-parents = <&apmixedsys CLK_APMIXED_MFGPLL>;
+	assigned-clock-rates = <0>, <270000000>;
+	status = "okay";
+};

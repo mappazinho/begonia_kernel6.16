@@ -809,6 +809,7 @@ static const struct panfrost_compatible mediatek_mt6785_data = {
 	.supply_names = default_supplies,
 	.num_pm_domains = ARRAY_SIZE(mediatek_mt6785_pm_domains),
 	.pm_domain_names = mediatek_mt6785_pm_domains,
+	.pm_features = BIT(GPU_PM_RT_OFF),
 };
 
 static const struct of_device_id dt_match[] = {
