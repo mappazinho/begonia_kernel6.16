@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* begonia ms1-bl + keys: volume keys on the SoC keypad (power key comes from the MT6359 keys cell) */
+#include "mt6785-xiaomi-begonia-ms1-bl.dts"
+
+&keypad {
+	status = "okay";
+};
