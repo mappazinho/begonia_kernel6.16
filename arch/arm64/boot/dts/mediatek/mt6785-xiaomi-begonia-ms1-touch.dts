@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* begonia ms1-bl + NT36672A touch on SPI5; firmware loads when the panel is prepared */
+#include "mt6785-xiaomi-begonia-ms1-bl.dts"
+
+/* pad-select comes from mt6785-xiaomi-begonia.dts; pulls as the vendor kernel sets them (TWRP mt_gpio) */
+&pio {
+	spi5_vendor_pins: spi5-vendor-pins {
+		pins-mi {
+			pinmux = <PINMUX_GPIO37__FUNC_SPI5_A_MI>;
+			bias-pull-up;
+		};
+
+		pins-out {
+			pinmux = <PINMUX_GPIO36__FUNC_SPI5_A_CSB>,
+				 <PINMUX_GPIO35__FUNC_SPI5_A_MO>,
+				 <PINMUX_GPIO38__FUNC_SPI5_A_CLK>;
+			bias-pull-down;
+		};
+	};
+};
+
+&spi5 {
+	status = "okay";
+	pinctrl-0 = <&spi5_vendor_pins>;
+
+	touchscreen@0 {
+		firmware-name = "novatek/nt36672a_begonia_csot.bin";
+		/* vendor spi-mt65xx: CS setup/hold/idle default to about 200 ns */
+		spi-cs-setup-delay-ns = <200>;
+		spi-cs-hold-delay-ns = <200>;
+		spi-cs-inactive-delay-ns = <200>;
+		/* vendor: GPIO2 low holds the IC in reset */
+		reset-gpios = <&pio 2 GPIO_ACTIVE_LOW>;
+	};
+};
