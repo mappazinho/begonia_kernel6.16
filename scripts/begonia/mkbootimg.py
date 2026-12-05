@@ -55,7 +55,44 @@ def busybox_applets(bb):
     return names
 
 
-def build_ramdisk(busybox):
+def firmware_ents(top):
+    """cpio entries putting the files under top into /lib/firmware."""
+    if not os.path.isdir(top):
+        sys.exit('%s is not a directory' % top)
+    ents = [[d, 0o040755, b'', (0, 0)] for d in ('lib', 'lib/firmware')]
+    for root, dirs, files in os.walk(top):
+        dirs.sort()
+        rel = os.path.relpath(root, top).replace(os.sep, '/')
+        dst = 'lib/firmware' if rel == '.' else 'lib/firmware/' + rel
+        if rel != '.':
+            ents.append([dst, 0o040755, b'', (0, 0)])
+        for f in sorted(files):
+            ents.append([dst + '/' + f, 0o100644, open(os.path.join(root, f), 'rb').read(), (0, 0)])
+    return ents
+
+
+def root_ents(top):
+    """cpio entries putting the tree under top at the ramdisk root (bin/ dirs executable, symlinks kept)."""
+    if not os.path.isdir(top):
+        sys.exit('%s is not a directory' % top)
+    ents = []
+    for root, dirs, files in os.walk(top):
+        dirs.sort()
+        rel = os.path.relpath(root, top).replace(os.sep, '/')
+        if rel != '.':
+            ents.append([rel, 0o040755, b'', (0, 0)])
+        for f in sorted(files):
+            src = os.path.join(root, f)
+            dst = f if rel == '.' else rel + '/' + f
+            if os.path.islink(src):
+                ents.append([dst, 0o120777, os.readlink(src).encode(), (0, 0)])
+            else:
+                x = '/bin/' in '/' + dst or dst.endswith('linker64') or '/ld-musl-' in '/' + dst
+                ents.append([dst, 0o100755 if x else 0o100644, open(src, 'rb').read(), (0, 0)])
+    return ents
+
+
+def build_ramdisk(busybox, firmware=None, root=None):
     init = open(os.path.join(HERE, 'init'), 'rb').read().replace(b'\r\n', b'\n')
     bb = open(busybox, 'rb').read()
     if bb[:4] != b'\x7fELF' or bb[18] != 183:  # EM_AARCH64
@@ -77,6 +114,10 @@ def build_ramdisk(busybox):
         data = open(os.path.join(bindir, f), 'rb').read().replace(b'\r\n', b'\n')
         ents.append(['bin/' + f, 0o100755, data, (0, 0)])
     ents.append(['init', 0o100755, init, (0, 0)])
+    if firmware:
+        ents += firmware_ents(firmware)
+    if root:
+        ents += root_ents(root)
     return gz(cpio(ents))
 
 
@@ -144,9 +185,12 @@ def boot_img(kernel, ramdisk, dtb):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--build', required=True, help='kernel build (O=) directory, with arch/arm64/boot/Image')
-    ap.add_argument('--busybox', required=True, help='static arm64 busybox for the initramfs')
+    ap.add_argument('--busybox', help='static arm64 busybox for the initramfs')
+    ap.add_argument('--ramdisk', help='prebuilt ramdisk (e.g. AOSP first stage) used as is')
     ap.add_argument('-o', '--output', default='boot-ms1.img')
     ap.add_argument('--dts', default=DTS, help='board DTS (default: the ms1 one)')
+    ap.add_argument('--firmware', help='directory copied to /lib/firmware in the initramfs')
+    ap.add_argument('--root', help='directory tree added at the initramfs root')
     a = ap.parse_args()
 
     image = open(os.path.join(a.build, 'arch', 'arm64', 'boot', 'Image'), 'rb').read()
@@ -155,7 +199,9 @@ def main():
     text_offset, image_size = struct.unpack_from('<QQ', image, 8)
     assert text_offset == 0
 
-    ramdisk = build_ramdisk(a.busybox)
+    if not a.ramdisk and not a.busybox:
+        sys.exit('need --busybox or --ramdisk')
+    ramdisk = open(a.ramdisk, 'rb').read() if a.ramdisk else build_ramdisk(a.busybox, a.firmware, a.root)
     dtb = build_dtb(os.path.join(a.build, 'scripts', 'dtc', 'dtc'), len(ramdisk), a.dts)
     dtb_off = (IMAGE_OFF + image_size + 0xffff) & ~0xffff
     stub = build_stub(dtb_off)
