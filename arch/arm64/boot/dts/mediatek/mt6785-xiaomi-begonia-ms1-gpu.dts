@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* begonia ms1-gpupd + Mali-G76 (panfrost) at a fixed 26 MHz, no DVFS (read-only rails) */
+#include "mt6785-xiaomi-begonia-ms1-gpupd.dts"
+
+&gpu {
+	/delete-property/ operating-points-v2;
+	/delete-property/ #cooling-cells;
+	/* next step: <&topckgen CLK_TOP_MAINPLL_D5> (218.4 MHz) */
+	assigned-clocks = <&topckgen CLK_TOP_MFG>;
+	assigned-clock-parents = <&clk26m>;
+	status = "okay";
+};

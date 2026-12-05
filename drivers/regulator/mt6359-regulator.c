@@ -518,10 +518,12 @@ static bool mt6359_ro_writable(struct device_node *np, const struct regulator_de
 	struct device_node *child;
 	bool w;
 
-	if (!np || (desc->id != MT6359_ID_VPROC1 && desc->id != MT6359_ID_VPROC2))
+	if (!np || !desc->of_match)
 		return false;
 	child = of_get_child_by_name(np, desc->of_match);
-	w = of_property_present(child, "regulator-max-microvolt");
+	w = of_property_present(child, "mediatek,ro-writable") ||
+	    ((desc->id == MT6359_ID_VPROC1 || desc->id == MT6359_ID_VPROC2) &&
+	     of_property_present(child, "regulator-max-microvolt"));
 	of_node_put(child);
 	return w;
 }

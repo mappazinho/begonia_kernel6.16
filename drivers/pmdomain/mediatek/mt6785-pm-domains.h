@@ -126,7 +126,7 @@ static const struct scpsys_domain_data scpsys_domain_data_mt6785[] = {
 			MT6785_BUS_PROT_INFRA_WR_TOPAXI_1(GENMASK(21, 19)),
 			MT6785_BUS_PROT_INFRA_WR_TOPAXI(GENMASK(22, 21)),
 		},
-		.caps = MTK_SCPD_DOMAIN_SUPPLY,
+		.caps = MTK_SCPD_KEEP_DEFAULT_OFF | MTK_SCPD_DOMAIN_SUPPLY,
 	},
 	[MT6785_POWER_DOMAIN_MFG_ASYNC] = {
 		.name = "mfg_async",
@@ -136,7 +136,7 @@ static const struct scpsys_domain_data scpsys_domain_data_mt6785[] = {
 		.pwr_sta2nd_offs = MT6785_PWR_STATUS_2ND,
 		.sram_pdn_bits = 0,
 		.sram_pdn_ack_bits = 0,
-		.caps = MTK_SCPD_DOMAIN_SUPPLY,
+		.caps = MTK_SCPD_KEEP_DEFAULT_OFF | MTK_SCPD_DOMAIN_SUPPLY,
 	},
 	[MT6785_POWER_DOMAIN_MFG_CORE0] = {
 		.name = "mfg_core0",
@@ -146,6 +146,7 @@ static const struct scpsys_domain_data scpsys_domain_data_mt6785[] = {
 		.pwr_sta2nd_offs = MT6785_PWR_STATUS_2ND,
 		.sram_pdn_bits = GENMASK(8, 8),
 		.sram_pdn_ack_bits = GENMASK(12, 12),
+		.caps = MTK_SCPD_KEEP_DEFAULT_OFF,
 	},
 	[MT6785_POWER_DOMAIN_MFG_CORE1] = {
 		.name = "mfg_core1",
@@ -155,6 +156,7 @@ static const struct scpsys_domain_data scpsys_domain_data_mt6785[] = {
 		.pwr_sta2nd_offs = MT6785_PWR_STATUS_2ND,
 		.sram_pdn_bits = GENMASK(8, 8),
 		.sram_pdn_ack_bits = GENMASK(12, 12),
+		.caps = MTK_SCPD_KEEP_DEFAULT_OFF,
 	},
 	[MT6785_POWER_DOMAIN_MFG_CORE2] = {
 		.name = "mfg_core2",
@@ -164,6 +166,7 @@ static const struct scpsys_domain_data scpsys_domain_data_mt6785[] = {
 		.pwr_sta2nd_offs = MT6785_PWR_STATUS_2ND,
 		.sram_pdn_bits = GENMASK(8, 8),
 		.sram_pdn_ack_bits = GENMASK(12, 12),
+		.caps = MTK_SCPD_KEEP_DEFAULT_OFF,
 	},
 	[MT6785_POWER_DOMAIN_MFG_CORE3] = {
 		.name = "mfg_core3",
@@ -173,6 +176,7 @@ static const struct scpsys_domain_data scpsys_domain_data_mt6785[] = {
 		.pwr_sta2nd_offs = MT6785_PWR_STATUS_2ND,
 		.sram_pdn_bits = GENMASK(8, 8),
 		.sram_pdn_ack_bits = GENMASK(12, 12),
+		.caps = MTK_SCPD_KEEP_DEFAULT_OFF,
 	},
 	[MT6785_POWER_DOMAIN_MM] = {
 		.name = "mm",

@@ -649,6 +649,9 @@ static int panfrost_probe(struct platform_device *pdev)
 	pm_runtime_enable(pfdev->dev);
 	pm_runtime_set_autosuspend_delay(pfdev->dev, 50); /* ~3 frames */
 	pm_runtime_use_autosuspend(pfdev->dev);
+	/* bring-up: keep the GPU powered until power/control is set to auto */
+	if (of_device_is_compatible(pfdev->dev->of_node, "mediatek,mt6785-mali"))
+		pm_runtime_forbid(pfdev->dev);
 
 	/*
 	 * Register the DRM device with the core and the connectors with
@@ -799,6 +802,15 @@ static const struct panfrost_compatible mediatek_mt8192_data = {
 	.pm_features = BIT(GPU_PM_CLK_DIS) | BIT(GPU_PM_VREG_OFF),
 };
 
+static const char * const mediatek_mt6785_pm_domains[] = { "core0", "core1", "core2",
+							   "core3" };
+static const struct panfrost_compatible mediatek_mt6785_data = {
+	.num_supplies = ARRAY_SIZE(default_supplies) - 1,
+	.supply_names = default_supplies,
+	.num_pm_domains = ARRAY_SIZE(mediatek_mt6785_pm_domains),
+	.pm_domain_names = mediatek_mt6785_pm_domains,
+};
+
 static const struct of_device_id dt_match[] = {
 	/* Set first to probe before the generic compatibles */
 	{ .compatible = "amlogic,meson-gxm-mali",
@@ -821,6 +833,7 @@ static const struct of_device_id dt_match[] = {
 	{ .compatible = "mediatek,mt8186-mali", .data = &mediatek_mt8186_data },
 	{ .compatible = "mediatek,mt8188-mali", .data = &mediatek_mt8188_data },
 	{ .compatible = "mediatek,mt8192-mali", .data = &mediatek_mt8192_data },
+	{ .compatible = "mediatek,mt6785-mali", .data = &mediatek_mt6785_data },
 	{}
 };
 MODULE_DEVICE_TABLE(of, dt_match);
