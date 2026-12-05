@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* begonia ms1-keys + connsys: BTIF, consys (WMT) and gen4m Wi-Fi */
+#include "mt6785-xiaomi-begonia-ms1-keys.dts"
+
+/* LK's fixed regions (begonia-lk-memory.dtsi); gen4m reads "size" */
+&{/reserved-memory/lk-consys-reserve-memory@bc000000} {
+	compatible = "mediatek,consys-reserve-memory";
+};
+
+&{/reserved-memory/lk-wifi-reserve-memory@ab000000} {
+	compatible = "shared-dma-pool";
+	size = <0x0 0x300000>;
+};
+
+/* pd stage disabled CONN; consys powers it through runtime PM */
+&spm {
+	power-domain@MT6785_POWER_DOMAIN_CONN { status = "okay"; };
+};
+
+/* 4.14 slew-rate meant direction; mainline MT6785 has no SR register for pin 74 */
+&pio {
+	consys_gpslna_init: consys-gpslna-init {
+		pins-cmd-dat {
+			pinmux = <0x4a00>;
+			bias-disable;
+			output-low;
+		};
+	};
+
+	consys_gpslna_oh: consys-gpslna-oh {
+		pins-cmd-dat {
+			pinmux = <0x4a00>;
+			output-high;
+		};
+	};
+
+	consys_gpslna_ol: consys-gpslna-ol {
+		pins-cmd-dat {
+			pinmux = <0x4a00>;
+			output-low;
+		};
+	};
+};
+
+&{/soc} {
+	btif@1100c000 {
+		compatible = "mediatek,btif";
+		/* BTIF, TX DMA, RX DMA: read by cell index */
+		reg = <0 0x1100c000 0 0x1000>, <0 0x11000b80 0 0x80>, <0 0x11000c00 0 0x80>;
+		interrupts = <GIC_SPI 138 IRQ_TYPE_LEVEL_LOW>,
+			     <GIC_SPI 155 IRQ_TYPE_LEVEL_LOW>,
+			     <GIC_SPI 154 IRQ_TYPE_LEVEL_LOW>;
+		clocks = <&infracfg CLK_INFRA_BTIF>, <&infracfg CLK_INFRA_AP_DMA>;
+		clock-names = "btifc", "apdmac";
+	};
+
+	consys@18002000 {
+		compatible = "mediatek,mt6785-consys";
+		reg = <0 0x18002000 0 0x1000>, <0 0x10007000 0 0x100>,
+		      <0 0x10001000 0 0x1000>, <0 0x10006000 0 0x1000>,
+		      <0 0x18007000 0 0x1000>, <0 0x180b1000 0 0x1000>,
+		      <0 0x180a3000 0 0x1000>, <0 0x180a5000 0 0x800>,
+		      <0 0x180c1000 0 0x1000>, <0 0x18004000 0 0x1000>,
+		      <0 0x1024c000 0 0x40>, <0 0x10003000 0 0x1000>;
+		interrupts = <GIC_SPI 321 IRQ_TYPE_LEVEL_LOW>,
+			     <GIC_SPI 78 IRQ_TYPE_LEVEL_LOW>,
+			     <GIC_SPI 323 IRQ_TYPE_EDGE_RISING>;
+		clocks = <&infracfg CLK_INFRA_CCIF4_AP>;
+		clock-names = "ccif";
+		power-domains = <&spm MT6785_POWER_DOMAIN_CONN>;
+		memory-region = <&{/reserved-memory/lk-consys-reserve-memory@bc000000}>;
+		pinctrl-names = "default", "gps_lna_state_init", "gps_lna_state_oh",
+				"gps_lna_state_ol";
+		pinctrl-0;
+		pinctrl-1 = <&consys_gpslna_init>;
+		pinctrl-2 = <&consys_gpslna_oh>;
+		pinctrl-3 = <&consys_gpslna_ol>;
+		vcn18-supply = <&mt6359_vcn18_ldo_reg>;
+		vcn33_1_wifi-supply = <&mt6359_vcn33_1_wifi_ldo_reg>;
+		vcn33_2_wifi-supply = <&mt6359_vcn33_2_wifi_ldo_reg>;
+	};
+
+	wifi@18000000 {
+		compatible = "mediatek,wifi";
+		reg = <0 0x18000000 0 0x100000>;
+		interrupts = <GIC_SPI 322 IRQ_TYPE_LEVEL_LOW>;
+		memory-region = <&{/reserved-memory/lk-wifi-reserve-memory@ab000000}>;
+	};
+};
+
+/* consys rails: writable despite the read-only MT6359 mode */
+&mt6359_vcn18_ldo_reg {
+	mediatek,ro-writable;
+};
+
+&mt6359_vcn33_1_wifi_ldo_reg {
+	mediatek,ro-writable;
+};
+
+&mt6359_vcn33_2_wifi_ldo_reg {
+	mediatek,ro-writable;
+};

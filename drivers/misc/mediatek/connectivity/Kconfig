@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config BEGONIA_CONNSYS
+	bool "MT6785 begonia connectivity core (vendor WMT/STP and BTIF)"
+	depends on ARM64 && ARCH_MEDIATEK && OF && NET && PROC_FS && PM
+	depends on REGULATOR && COMMON_CLK && THERMAL_OF && OF_RESERVED_MEM
+	select FW_LOADER
+	help
+	  Vendor MT6785 consys WMT/STP core and BTIF, built in. The drivers
+	  stay idle unless the DT has an enabled mediatek,mt6785-consys node.

@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config BEGONIA_WLAN
+	bool "MT6785 begonia Wi-Fi (vendor gen4m CONNAC and wmtWifi adaptor)"
+	depends on BEGONIA_CONNSYS && CFG80211=y
+	select WIRELESS_EXT
+	select WEXT_PRIV
+	help
+	  Vendor MT6785 CONNAC Wi-Fi driver, built in. It stays idle until the
+	  WMT core calls it and "1" is written to /dev/wmtWifi.

@@ -12,6 +12,7 @@ dtb-$(CONFIG_ARCH_MEDIATEK) += mt6785-xiaomi-begonia-ms1-bl.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt6785-xiaomi-begonia-ms1-keys.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt6785-xiaomi-begonia-ms1-gpupd.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt6785-xiaomi-begonia-ms1-gpu.dtb
+dtb-$(CONFIG_ARCH_MEDIATEK) += mt6785-xiaomi-begonia-ms1-wifi.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt2712-evb.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt6755-evb.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt6779-evb.dtb
