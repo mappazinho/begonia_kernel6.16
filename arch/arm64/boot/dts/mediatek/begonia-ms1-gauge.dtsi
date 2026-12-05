@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/* MT6359 fuel gauge: PMIC AUXADC for voltage and NTC, SoC AUXADC channel 5 for the battery id */
+#include <dt-bindings/iio/adc/mediatek,mt6359-auxadc.h>
+
+&pmic {
+	gauge {
+		compatible = "mediatek,mt6359-gauge";
+		io-channels = <&pmic_adc MT6359_AUXADC_BATADC>, <&pmic_adc MT6359_AUXADC_BAT_TEMP>,
+			      <&pmic_adc MT6359_AUXADC_VBIF>, <&auxadc 5>;
+		io-channel-names = "batadc", "bat_temp", "vbif", "batid";
+	};
+};

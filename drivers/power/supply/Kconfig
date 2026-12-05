@@ -396,6 +396,12 @@ config BATTERY_MAX17040
 
 	  Driver can be build as a module (max17040_battery).
 
+config BATTERY_MT6359_GAUGE
+	bool "MT6359 fuel gauge (begonia)"
+	depends on MFD_MT6397 && IIO
+	help
+	  Battery power supply from the MT6359 fuel gauge, with begonia's stock OCV tables.
+
 config BATTERY_MAX17042
 	tristate "Maxim MAX17042/17047/17050/8997/8966 family Fuel Gauge"
 	depends on I2C

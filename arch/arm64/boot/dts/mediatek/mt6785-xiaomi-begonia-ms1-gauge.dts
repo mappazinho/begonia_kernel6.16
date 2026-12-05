@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/* fuel gauge on top of the small-devices stage */
+#include "mt6785-xiaomi-begonia-ms1-small.dts"
+#include "begonia-ms1-gauge.dtsi"
